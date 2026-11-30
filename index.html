@@ -259,7 +259,7 @@ button.score { cursor: pointer; pointer-events: auto; font: inherit; }
 .b.on-star { background: #f5b301; color: #111; }
 .v.super { background: #fef3c7; color: #a16207; }
 @media (prefers-color-scheme: dark) { .v.super { background: #3a2d05; color: #fcd34d; } }
-.cmpbar { position: fixed; left: 50%; transform: translateX(-50%); bottom: calc(78px + env(safe-area-inset-bottom)); z-index: 22; display: flex; gap: 8px; align-items: center; background: var(--ink); color: var(--bg); padding: 8px 8px 8px 16px; border-radius: 999px; box-shadow: var(--shadow); font-weight: 700; font-size: .9rem; animation: up .2s; }
+.cmpbar { white-space: nowrap; position: fixed; left: 50%; transform: translateX(-50%); bottom: calc(78px + env(safe-area-inset-bottom)); z-index: 19; display: flex; gap: 8px; align-items: center; background: var(--ink); color: var(--bg); padding: 8px 8px 8px 16px; border-radius: 999px; box-shadow: var(--shadow); font-weight: 700; font-size: .9rem; animation: up .2s; }
 .cmpbar button { background: var(--bg); color: var(--ink); border-radius: 999px; padding: 8px 14px; font-weight: 800; }
 .cmpbar .x { background: transparent; color: var(--bg); padding: 8px 10px; }
 .cmpwrap { overflow-x: auto; margin: 0 -20px; padding: 0 20px 6px; }

@@ -285,7 +285,7 @@ function bullet(x) { const b = el("span", "bullet", x); const c = LINES[String(x
 // ---- maths ----
 const ways = (l) => l.beds >= 3 ? 3 : 2;
 const share = (l) => (l.price || 0) / ways(l);
-const budget = (l) => l.beds >= 3 ? 7500 : 5500;
+const budget = (l) => l.beds >= 3 ? 8000 : 5500;
 const moveIn = (l) => (l.price || 0) * 2 + 20 * ways(l);
 function commutes(l) {
   const c = [{ k: "S", who: "Stephen", v: Math.max(l.commute_work_min ?? 0, l.commute_studio_min ?? 0) || null }, { k: "J", who: "Jared", v: l.commute_jared_min ?? null }];

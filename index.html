@@ -310,7 +310,7 @@ function flags(l) {
   const f = [];
   if ((l.price || 0) > budget(l)) f.push(["Over budget", "bad"]);
   if (typeof l.net === "number" && l.net < l.price) f.push(["Renews at " + money(l.price), "meh"]);
-  if (l.beds >= 3 && (l.baths ?? 0) < 2) f.push(["1 bath for 3", "bad"]); else if ((l.baths ?? 2) < 2) f.push(["1 bath", "meh"]);
+  if (l.baths != null && l.baths < 2) f.push([l.beds >= 3 ? "1 bath for 3" : "1 bath", l.beds >= 3 ? "bad" : "meh"]);
   const t = [l.name, l.catch].join(" ").toLowerCase();
   if (/convertible|flex|basement/.test(t)) f.push(["Uneven 3rd room", "bad"]);
   if (/income-restricted|income limits|lottery/.test(t)) f.push(["Income limits", "bad"]);

@@ -51,8 +51,31 @@ a { color: inherit; }
 /* deck */
 .stage { position: relative; min-height: 0; padding-top: 4px; }
 .deck { position: absolute; inset: 4px 0 0 0; }
-.card { position: absolute; inset: 0; border-radius: 26px; overflow: hidden; background: #1a1a1a; box-shadow: var(--shadow);
-  touch-action: pan-y; user-select: none; -webkit-user-select: none; will-change: transform; color: #fff; }
+.card { position: absolute; inset: 0; border-radius: 24px; overflow: hidden; background: var(--surface); box-shadow: var(--shadow); border: 1px solid var(--line);
+  touch-action: pan-y; user-select: none; -webkit-user-select: none; will-change: transform; color: var(--ink); display: flex; flex-direction: column; }
+.media { position: relative; flex: none; aspect-ratio: 3 / 2; max-height: 52%; width: 100%; background: #0d0d0d; overflow: hidden; }
+.media img.main { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; pointer-events: none; -webkit-user-drag: none; }
+.media img.main.fp { object-fit: contain; background: #fff; padding: 30px 8px 8px; }
+.media .nav { position: absolute; top: 50%; transform: translateY(-50%); width: 38px; height: 38px; border-radius: 50%; background: rgba(255,255,255,.92); color: #000; display: grid; place-items: center; font-size: 22px; font-weight: 700; z-index: 3; box-shadow: 0 2px 8px rgba(0,0,0,.25); }
+.media .nav.l { left: 10px; } .media .nav.r { right: 10px; }
+.media .nav:disabled { opacity: 0; pointer-events: none; }
+.media .count { position: absolute; right: 10px; bottom: 10px; z-index: 3; font-size: .78rem; font-weight: 700; color: #fff; background: rgba(0,0,0,.6); padding: 5px 9px; border-radius: 999px; }
+.media .fpbtn { position: absolute; left: 10px; bottom: 10px; z-index: 3; font-size: .8rem; font-weight: 700; color: #000; background: #fff; padding: 6px 11px; border-radius: 999px; box-shadow: 0 2px 8px rgba(0,0,0,.25); }
+.media .expand { position: absolute; inset: 0; z-index: 2; }
+.panel { flex: 1; min-height: 0; overflow: hidden; padding: 14px 16px 12px; display: flex; flex-direction: column; gap: 8px; }
+.panel .hood { color: var(--ink-3); }
+.panel .price span { color: var(--ink-2); opacity: 1; }
+.panel .chip { background: var(--chip); backdrop-filter: none; -webkit-backdrop-filter: none; color: var(--ink); }
+.panel .chip.ok { background: var(--green-bg); color: var(--yes); } .panel .chip.bad { background: var(--red-bg); color: var(--no); } .panel .chip.meh { background: var(--amber-bg); color: var(--amber); }
+.panel .chip .who { background: var(--ink); color: var(--bg); }
+.panel .catch { margin: 0; font-size: .9rem; line-height: 1.35; color: var(--ink-2); display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.panel .more { margin-top: auto; align-self: flex-start; font-size: .88rem; font-weight: 700; text-decoration: underline; text-underline-offset: 3px; }
+.lb { position: fixed; inset: 0; z-index: 40; background: #000; display: flex; flex-direction: column; }
+.lb .strip { flex: 1; display: flex; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; }
+.lb .strip img { flex: none; width: 100%; height: 100%; object-fit: contain; scroll-snap-align: center; }
+.lb .strip img.fp { background: #fff; }
+.lb .bar { display: flex; justify-content: space-between; align-items: center; color: #fff; padding: calc(10px + env(safe-area-inset-top)) 16px 10px; font-weight: 700; }
+.lb .bar button { color: #fff; font-size: 1.6rem; width: 44px; height: 44px; }
 .card.under { transform: scale(.95) translateY(10px); opacity: .55; pointer-events: none; }
 .card.fly { transition: transform .32s cubic-bezier(.2,.7,.3,1), opacity .32s; }
 .card.snap { transition: transform .22s ease-out; }
@@ -346,20 +369,26 @@ $("toast-u").onclick = undo;
 function buildCard(l) {
   const c = el("article", "card"); c.dataset.id = l.id;
   const photos = (l.photos || []).filter(safePh);
+  const media = el("div", "media");
   if (photos.length) {
-    let i = 0; const img = el("img", "ph"); img.alt = ""; img.decoding = "async"; img.draggable = false;
-    const bg = el("img", "bg"); bg.alt = ""; bg.draggable = false; bg.src = photos[0];
+    let i = 0; const img = el("img", "main"); img.alt = "Photo of " + (l.name || "listing"); img.decoding = "async"; img.draggable = false;
     const bars = el("div", "bars"); photos.forEach(() => bars.append(el("i")));
-    const fpTag = el("span", "tag r", "Floor plan");
-    const show = () => { img.src = photos[i]; const isFp = l.floorplan && i === 1; if (!isFp) bg.src = photos[i]; img.classList.toggle("fp", isFp); c.classList.toggle("fpmode", isFp); fpTag.hidden = !isFp; [...bars.children].forEach((b, k) => b.classList.toggle("on", k === i)); };
-    c.append(bg, img, bars, fpTag); show();
-    c.flip = (d) => { i = Math.max(0, Math.min(photos.length - 1, i + d)); show(); };
+    const prev = el("button", "nav l", "‹"), next = el("button", "nav r", "›"); prev.setAttribute("aria-label", "Previous photo"); next.setAttribute("aria-label", "Next photo");
+    const cnt = el("span", "count");
+    const exp = el("div", "expand"); exp.setAttribute("aria-label", "Tap to view photos full screen");
+    const show = () => { img.src = photos[i]; img.classList.toggle("fp", !!(l.floorplan && i === 1)); prev.disabled = i === 0; next.disabled = i === photos.length - 1; cnt.textContent = (i + 1) + " / " + photos.length; [...bars.children].forEach((b, k) => b.classList.toggle("on", k === i)); };
+    prev.onclick = (e) => { e.stopPropagation(); i = Math.max(0, i - 1); show(); };
+    next.onclick = (e) => { e.stopPropagation(); i = Math.min(photos.length - 1, i + 1); show(); };
+    c.openPhotos = () => openLightbox(l, i);
+    media.append(img, exp, bars, prev, next, cnt);
+    if (l.floorplan && photos.length > 1) { const fb = el("button", "fpbtn", "Floor plan"); fb.onclick = (e) => { e.stopPropagation(); i = 1; show(); }; media.append(fb); }
+    show();
     photos.slice(1, 3).forEach(p => { const im = new Image(); im.src = p; });
-  } else c.append(el("div", "noph"));
+  } else { media.append(el("div", "noph")); const n = el("span", "count", "No photos yet"); media.append(n); }
   const others = yesBy(l.id).filter(n => n !== S.me);
-  if (others.length) c.append(el("span", "tag l liked", "♥ " + others.join(" & ")));
-  c.append(el("div", "shade"));
-  const info = el("div", "info");
+  if (others.length) media.append(el("span", "tag l liked", "♥ " + others.join(" & ")));
+  c.append(media);
+  const info = el("div", "panel");
   info.append(el("div", "hood", l.hood || ""), el("h2", "name", l.name || l.address || "Listing"));
   const pr = el("div", "price"); pr.append(el("b", null, money(share(l))), el("span", null, "each · " + money(l.price) + "/mo · " + l.beds + "bd " + (l.baths ?? "?") + "ba")); info.append(pr);
   const r1 = el("div", "row");
@@ -370,8 +399,9 @@ function buildCard(l) {
   const tr = el("span", "chip"); (l.lines || []).slice(0, 3).forEach(x => tr.append(bullet(x))); tr.append(document.createTextNode((l.walk_min != null ? l.walk_min + " min" : "") )); r2.append(tr);
   flags(l).filter(f => f[1] !== "good").slice(0, 2).forEach(([t, lv]) => r2.append(el("span", "chip " + lv, t)));
   info.append(r2);
+  if (l.catch) info.append(el("p", "catch", l.catch));
+  const mb = el("button", "more", "Fees, commutes & full details"); mb.onclick = () => openDetails(l); info.append(mb);
   c.append(info);
-  const ib = el("button", "ibtn", "i"); ib.setAttribute("aria-label", "Details"); ib.onclick = () => openDetails(l); c.append(ib);
   c.append(el("div", "stamp yes", "LIKE"), el("div", "stamp no", "NOPE"));
   return c;
 }
@@ -387,7 +417,7 @@ function attachDrag(card) {
   });
   const end = e => {
     if (e.pointerId !== pid) return;
-    if (on && !dec && e.type === "pointerup" && card.flip) { const r = card.getBoundingClientRect(); if (e.clientY - r.top < r.height * .62) card.flip(e.clientX - r.left < r.width / 2 ? -1 : 1); }
+    if (on && !dec && e.type === "pointerup" && card.openPhotos && e.target.closest && e.target.closest(".media")) card.openPhotos();
     if (!on) return; on = false;
     if (Math.abs(dx) > card.offsetWidth * .25) fling(card, dx > 0 ? "yes" : "no"); else { card.classList.add("snap"); dx = 0; setT(); }
   };
@@ -412,6 +442,20 @@ function sheet(build) {
   sh.addEventListener("touchend", e => { if (y0 != null && e.changedTouches[0].clientY - y0 > 90) root.replaceChildren(); y0 = null; });
 }
 const closeSheet = () => $("sheet-root").replaceChildren();
+function openLightbox(l, start) {
+  const ph = (l.photos || []).filter(safePh); if (!ph.length) return;
+  const root = $("sheet-root"); root.replaceChildren();
+  const lb = el("div", "lb"); lb.setAttribute("role", "dialog"); lb.setAttribute("aria-label", "Photos");
+  const bar = el("div", "bar"); const cap = el("span", null, ""); const x = el("button", null, "✕"); x.setAttribute("aria-label", "Close photos"); x.onclick = closeSheet;
+  bar.append(cap, x);
+  const strip = el("div", "strip");
+  ph.forEach((p, i) => { const im = el("img", l.floorplan && i === 1 ? "fp" : ""); im.src = p; im.alt = ""; strip.append(im); });
+  const upd = () => { const i = Math.round(strip.scrollLeft / strip.clientWidth); cap.textContent = (l.name || "") + " · " + (i + 1) + "/" + ph.length + (l.floorplan && i === 1 ? " · Floor plan" : ""); };
+  strip.addEventListener("scroll", upd, { passive: true });
+  lb.append(bar, strip); root.append(lb);
+  requestAnimationFrame(() => { strip.scrollLeft = start * strip.clientWidth; upd(); });
+}
+document.addEventListener("keydown", e => { if (e.key === "Escape") closeSheet(); });
 function kv(box, rows) { const dl = el("dl", "kv"); rows.filter(r => r[1] != null && r[1] !== "").forEach(([k, v]) => { const d = el("div"); d.append(el("dt", null, k), el("dd", null, String(v))); dl.append(d); }); box.append(dl); }
 function openDetails(l) {
   sheet(sh => {

@@ -353,10 +353,10 @@ const bedOk = (l) => section() === "3" ? l.beds >= 3 : l.beds === 2;
 const clamp01 = (x) => Math.max(0, Math.min(1, x));
 function valueScore(l) {
   const n = ways(l), parts = [];
-  const sh = share(l), hi = n === 3 ? 2700 : 2900, lo = n === 3 ? 1200 : 1800;
+  const sh = share(l), hi = n === 3 ? 2650 : 2900, lo = n === 3 ? 1350 : 1900;
   parts.push(["Price per person", Math.round(30 * clamp01((hi - sh) / (hi - lo))), 30]);
-  const w = worst(l); parts.push(["Worst commute", Math.round(25 * clamp01((36 - w) / (36 - 15))), 25]);
-  const sf = sqft(l); parts.push(["Space per person", sf ? Math.round(20 * clamp01((sf / n - 250) / (600 - 250))) : 10, 20]);
+  const w = worst(l); parts.push(["Worst commute", Math.round(25 * clamp01((35 - w) / (35 - 20))), 25]);
+  const sf = sqft(l); parts.push(["Space per person", sf ? Math.round(20 * clamp01((sf / n - 250) / (550 - 250))) : 11, 20]);
   const b = l.baths; parts.push(["Bathrooms", b == null ? 5 : Math.round(10 * clamp01((b - 1) / (n === 3 ? 1 : 1))), 10]);
   const wk = l.walk_min; parts.push(["Walk to train", wk == null ? 2 : Math.round(5 * clamp01((10 - wk) / 7)), 5]);
   const wdv = wd(l); parts.push(["Washer/dryer", wdv === "ok" ? 5 : wdv === "meh" ? 2 : 0, 5]);
@@ -371,7 +371,7 @@ function valueScore(l) {
   const score = Math.max(0, Math.min(100, parts.reduce((s, p) => s + p[1], 0)));
   return { score, parts };
 }
-const scoreTone = (s) => s >= 75 ? "s-great" : s >= 60 ? "s-good" : s >= 45 ? "s-ok" : "s-low";
+const scoreTone = (s) => s >= 75 ? "s-great" : s >= 62 ? "s-good" : s >= 48 ? "s-ok" : "s-low";
 function scoreBadge(l, cls) { const { score } = valueScore(l); const b = el("div", "score " + scoreTone(score) + (cls ? " " + cls : "")); b.append(el("b", null, String(score)), el("span", null, "value")); b.title = "Bang for your buck: " + score + "/100"; return b; }
 // Biggest known size first; listings without a stated size follow in research order.
 function bySize(a, b) {

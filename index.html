@@ -427,6 +427,8 @@ function sqft(l) {
   const m = [l.name, l.catch, ...(l.perks || [])].join(" ").match(/(\d{1},?\d{3}|\d{3})\s*sq ?ft/i);
   return m ? parseInt(m[1].replace(",", ""), 10) : null;
 }
+// "≈" marks square footage estimated from the floor plan's room dimensions.
+const sqTxt = (l) => { const s = sqft(l); return s ? (l.sqft_est ? "≈" : "") + s.toLocaleString("en-US") : null; };
 // Jared said he can pay up to $3,000, so he takes the biggest room and pays a premium; the rest split evenly.
 function splitOf(l) {
   const p = l.price || 0;
@@ -683,7 +685,7 @@ function buildCard(l) {
   const pl = el("div", "priceline"); pl.append(el("b", null, money(l.price)));
   const ps = el("span"); ps.append(document.createTextNode("/mo · "), el("strong", null, money(share(l))), document.createTextNode(" each" + (typeof l.net === "number" && l.net < l.price ? " · net " + money(l.net) : ""))); pl.append(ps); info.append(pl);
   const sf = sqft(l), stats = el("div", "stats");
-  [[l.beds, "Beds"], [l.baths ?? "—", "Baths"], [sf ? sf.toLocaleString("en-US") : "—", sf ? "Sq ft · " + Math.round(sf / ways(l)) + " ea" : "Sq ft"]].forEach(([n, u]) => { const s = el("div", "stat"); s.append(el("b", null, String(n)), el("span", null, u)); stats.append(s); });
+  [[l.beds, "Beds"], [l.baths ?? "—", "Baths"], [sqTxt(l) || "—", sf ? (l.sqft_est ? "Sq ft est · " : "Sq ft · ") + Math.round(sf / ways(l)) + " ea" : "Sq ft"]].forEach(([n, u]) => { const s = el("div", "stat"); s.append(el("b", null, String(n)), el("span", null, u)); stats.append(s); });
   info.append(stats);
   const ch = el("div", "chips");
   const w = wd(l); const wc = el("span", "chip " + w); wc.append(el("span", "dot"), document.createTextNode(w === "ok" ? "W/D in unit" : w === "bad" ? "No W/D" : "W/D unconfirmed")); ch.append(wc);
@@ -789,7 +791,7 @@ function openDetails(l, keep) {
     if (ph.length) { const g = el("div", "gallery"); ph.forEach((p, i) => { const im = el("img", l.floorplan && i === 1 ? "fp" : ""); im.alt = ""; im.loading = "lazy"; im.decoding = "async"; im.src = p; im.onclick = () => openLightbox(l, i); g.append(im); }); sh.append(g); }
     const hr = el("div", "headrow"); hr.append(scoreBadge(l, "inline"));
     const m2 = el("div", "meta2"); m2.append(el("b", null, money(l.price) + "/mo"));
-    const sf = sqft(l); m2.append(el("span", null, money(share(l)) + " each · " + l.beds + " bd · " + (l.baths ?? "?") + " ba" + (sf ? " · " + sf.toLocaleString() + " sq ft" : "")));
+    const sf = sqft(l); m2.append(el("span", null, money(share(l)) + " each · " + l.beds + " bd · " + (l.baths ?? "?") + " ba" + (sf ? " · " + sqTxt(l) + " sq ft" + (l.sqft_est ? " (est. from floor plan)" : "") : "")));
     hr.append(m2); sh.append(hr);
     if (suggestedIds().has(l.id)) { const wy = el("div", "why"); wy.append(el("b", null, "Suggested"), document.createTextNode(whyText(l))); sh.append(wy); }
     sh.append(pickRow(l));
@@ -833,7 +835,7 @@ function openCompare() {
       ["", l => { const d = el("div"); const p = (l.photos || []).find(safePh); if (p) { const im = el("img"); im.alt = ""; im.src = p; d.append(im); } const n = el("div", "nm", l.name); n.onclick = () => openDetails(l); d.append(n); return d; }],
       ["Value", l => valueScore(l).score, "hi"], ["Group tier", l => (groupTier(l.id) || {}).tier || "—"],
       ["Rent", l => l.price, "lo", money], ["Each", l => share(l), "lo", money], ["Beds / baths", l => l.beds + " / " + (l.baths ?? "?")],
-      ["Sq ft", l => sqft(l), "hi", v => v ? v.toLocaleString() : "—"], ["Sq ft each", l => sqft(l) ? Math.round(sqft(l) / ways(l)) : null, "hi", v => v ?? "—"],
+      ["Sq ft", l => sqft(l), "hi", v => v ? v.toLocaleString() : "—"], ["Size source", l => sqft(l) ? (l.sqft_est ? "Est. from floor plan" : "Listed") : "Not listed"], ["Sq ft each", l => sqft(l) ? Math.round(sqft(l) / ways(l)) : null, "hi", v => v ?? "—"],
       ["Worst commute", l => worst(l), "lo", v => v != null ? v + " min" : "—"], ["Stephen", l => Math.max(l.commute_work_min ?? 0, l.commute_studio_min ?? 0) || null, "lo", v => v != null ? v + " min" : "—"],
       ["Jared", l => l.commute_jared_min ?? null, "lo", v => v != null ? v + " min" : "—"], ["Leo", l => l.commute_leo_min ?? null, "lo", v => v != null ? v + " min" : "—"],
       ["Walk", l => l.walk_min ?? null, "lo", v => v != null ? v + " min" : "—"], ["W/D", l => wd(l) === "ok" ? "In unit" : "Check"],
@@ -917,7 +919,7 @@ function item(l, mode) {
   const t = el("div", "it"); t.append(el("b", null, l.name || l.address), el("span", null, money(share(l)) + " ea")); m.append(t);
   const meta = el("div", "meta"); (l.lines || []).slice(0, 3).forEach(x => meta.append(bullet(x)));
   const sf = sqft(l), w = worst(l);
-  meta.append(document.createTextNode((l.hood || "") + " · " + l.beds + "/" + (l.baths ?? "?") + (sf ? " · " + sf.toLocaleString() + " ft²" : "") + (w != null ? " · " + w + " min" : ""))); m.append(meta);
+  meta.append(document.createTextNode((l.hood || "") + " · " + l.beds + "/" + (l.baths ?? "?") + (sf ? " · " + sqTxt(l) + " ft²" : "") + (w != null ? " · " + w + " min" : ""))); m.append(meta);
   const tags = el("div", "tagrow");
   if (suggestedIds().has(l.id)) { const s = el("span", "tag gold"); s.append(ic("starf"), document.createTextNode("Suggested")); tags.append(s); }
   const gt = groupTier(l.id); if (gt) tags.append(el("span", "tierchip t-" + gt.tier, gt.tier));

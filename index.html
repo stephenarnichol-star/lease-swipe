@@ -123,7 +123,7 @@ svg.i { width: 1em; height: 1em; display: block; }
 .chip .dot { width: 6px; height: 6px; border-radius: 50%; background: currentColor; }
 .chip.ok { color: var(--yes); } .chip.bad { color: var(--no); } .chip.meh { color: var(--amber); }
 .chip .who { width: 18px; height: 18px; border-radius: 50%; background: var(--chip); color: var(--ink); display: grid; place-items: center; font-size: 10px; font-weight: 600; }
-.chip.me .who { background: var(--ink); color: var(--bg); }
+.chip.mine .who { background: var(--ink); color: var(--bg); }
 .bullet { width: 18px; height: 18px; border-radius: 50%; display: inline-grid; place-items: center; font-weight: 600; font-size: 10.5px; flex: none; letter-spacing: 0; }
 .catch { margin: 0; font-size: 14px; line-height: 1.5; color: var(--ink-2); }
 .split { display: flex; align-items: baseline; gap: 10px; font-size: 13px; color: var(--ink-3); font-variant-numeric: tabular-nums; flex-wrap: wrap; }
@@ -686,7 +686,7 @@ function buildCard(l) {
   info.append(stats);
   const ch = el("div", "chips");
   const w = wd(l); const wc = el("span", "chip " + w); wc.append(el("span", "dot"), document.createTextNode(w === "ok" ? "W/D in unit" : w === "bad" ? "No W/D" : "W/D unconfirmed")); ch.append(wc);
-  commutes(l).forEach(x => { const c2 = el("span", "chip " + tone(x.v) + (x.who === S.me ? " me" : "")); c2.append(el("span", "who", x.k), document.createTextNode(x.v != null ? x.v + " min" : "—")); ch.append(c2); });
+  commutes(l).forEach(x => { const c2 = el("span", "chip " + tone(x.v) + (x.who === S.me ? " mine" : "")); c2.append(el("span", "who", x.k), document.createTextNode(x.v != null ? x.v + " min" : "—")); ch.append(c2); });
   const badf = flags(l).find(f => f[1] === "bad"); if (badf) { const fc = el("span", "chip bad"); fc.append(el("span", "dot"), document.createTextNode(badf[0])); ch.append(fc); }
   info.append(ch);
   if (l.catch) info.append(el("p", "catch", l.catch));

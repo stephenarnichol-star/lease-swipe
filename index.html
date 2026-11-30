@@ -16,7 +16,7 @@
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600&family=Instrument+Serif:ital@0;1&display=swap" media="print" onload="this.media='all'">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&display=swap" media="print" onload="this.media='all'">
 <style>
 /* Lease Swipe — editorial luxury: Instrument Serif display, Geist UI, black/white/greys, one champagne accent. */
 :root {
@@ -314,6 +314,48 @@ table.cmp .nm { font-family: var(--serif); font-size: 17px; margin-top: 6px; lin
 .cta.full { width: 100%; height: 54px; }
 .link { text-align: center; color: var(--ink-3); font-size: 13px; text-decoration: underline; text-underline-offset: 3px; }
 
+/* ===== Clean modern pass: one sans (Geist), monochrome, color only for meaning ===== */
+:root { --serif: var(--sans); --gold: var(--ink); --gold-2: var(--ink); --on-gold: var(--bg); }
+@media (prefers-color-scheme: light) { :root { --gold: var(--ink); --gold-2: var(--ink); --on-gold: var(--bg); } }
+body { font-feature-settings: "ss01", "cv11"; letter-spacing: -.005em; }
+:focus-visible { outline-color: var(--ink); }
+.brand { font-size: 17px; font-weight: 600; letter-spacing: -.02em; }
+.brand em { font-style: normal; font-weight: 500; color: var(--ink-3); }
+.name { font-weight: 600; font-size: 23px; line-height: 1.18; letter-spacing: -.025em; margin: 0; }
+.eyebrow { letter-spacing: .06em; font-size: 11.5px; }
+.priceline b { font-size: 24px; letter-spacing: -.03em; }
+.ptitle { font-weight: 600; font-size: 28px; line-height: 1.1; letter-spacing: -.03em; }
+.h2 { font-weight: 600; font-size: 17px; letter-spacing: -.015em; margin-top: 12px; }
+.it b { font-weight: 600; font-size: 15px; letter-spacing: -.015em; line-height: 1.3; }
+.empty strong { font-weight: 600; font-size: 22px; letter-spacing: -.025em; }
+.sheet h2 { font-weight: 600; font-size: 24px; line-height: 1.15; letter-spacing: -.03em; }
+table.cmp .nm { font-weight: 600; font-size: 14px; letter-spacing: -.01em; }
+.pop .ph b { font-weight: 600; font-size: 16px; letter-spacing: -.015em; }
+.onb h1 { font-weight: 600; font-size: 44px; line-height: 1; letter-spacing: -.045em; }
+.onb h1 em { font-style: normal; color: var(--ink-3); }
+.person i { font-weight: 600; font-size: 17px; }
+.field input { font: 500 20px var(--sans); letter-spacing: -.01em; }
+.field input:focus { border-bottom-color: var(--ink); }
+.stat b { font-weight: 600; font-size: 19px; }
+.stat span, .sec, .split .lbl, .why b { letter-spacing: .06em; }
+.tierrow .lbl { font-weight: 600; font-size: 17px; }
+.tierchip { font-weight: 600; font-size: 11px; }
+.tcard .who3 i { font-weight: 600; font-size: 9.5px; }
+.tierpick button { font-weight: 600; font-size: 17px; }
+.t-S { background: var(--ink); color: var(--bg); } .t-A { background: #A1A1A0; color: #0A0A0A; } .t-B { background: #737372; color: #FFFFFF; }
+.t-C { background: #4A4A49; color: #F2F2F0; } .t-D { background: #2C2C2B; color: #A1A1A0; }
+.pill.sugg { font-weight: 600; }
+.pill.who { color: #fff; }
+.stamp.super { background: rgba(255,255,255,.14); color: #fff; }
+.act.star { color: var(--ink); }
+.b.on-star { color: var(--ink); background: var(--chip); box-shadow: inset 0 0 0 .5px var(--line-2); }
+.v.super { color: var(--ink); }
+.why { background: var(--chip); box-shadow: inset 0 0 0 .5px var(--line); }
+.why b { color: var(--ink-3); }
+.toast button { color: var(--ink); text-decoration: underline; text-underline-offset: 3px; }
+.tabs a[aria-current="page"]::after { background: var(--ink); }
+.tabs .dotb { background: var(--no); }
+.item.sel .thumbwrap::after { box-shadow: 0 0 0 1.5px var(--ink); }
 @keyframes up { from { transform: translateY(40px); opacity: 0 } }
 @keyframes fade { from { opacity: 0 } }
 @media (max-height: 720px) { .name { font-size: 26px } .priceline b { font-size: 23px } .act { width: 54px; height: 54px } .actions { padding: 10px 0 8px; gap: 14px } .top { height: 52px } .media { flex-basis: 48% } }
@@ -352,7 +394,7 @@ table.cmp .nm { font-family: var(--serif); font-size: 17px; margin-top: 6px; lin
 </div>
 
 <div class="onb" id="onb" hidden>
-  <h1>Lease<br><em>swipe.</em></h1>
+  <h1>Lease<br><em>swipe</em></h1>
   <p>New York apartments for January. Swipe right on places you'd tour. Anything two of you love becomes a match.</p>
   <div class="people">
     <button class="person" type="button" data-name="Stephen"><i>S</i>Stephen</button>
@@ -671,7 +713,7 @@ function buildCard(l) {
   } else { media.append(el("div", "noph"), el("div", "fade")); }
   const others = yesBy(l.id).filter(n => n !== S.me), stars = superBy(l.id).filter(n => n !== S.me);
   let topY = 24;
-  if (stars.length || others.length) { const pw = el("span", "pill who"); pw.append(ic(stars.length ? "starf" : "heartf"), document.createTextNode((stars.length ? stars : others).join(" & "))); if (stars.length) pw.style.color = "var(--gold-2)"; media.append(pw); topY = 58; }
+  if (stars.length || others.length) { const pw = el("span", "pill who"); pw.append(ic(stars.length ? "starf" : "heartf"), document.createTextNode((stars.length ? stars : others).join(" & "))); media.append(pw); topY = 58; }
   const sugg = suggestedIds().has(l.id);
   if (sugg) { const rb = el("span", "pill sugg"); rb.style.top = topY + "px"; rb.append(ic("starf"), document.createTextNode("Suggested")); media.append(rb); }
   media.append(scoreBadge(l));

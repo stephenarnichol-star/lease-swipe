@@ -299,7 +299,8 @@ function bullet(x) { const b = el("span", "bullet", x); const c = LINES[String(x
 // ---- maths ----
 const ways = (l) => l.beds >= 3 ? 3 : 2;
 const share = (l) => (l.price || 0) / ways(l);
-const budget = (l) => l.beds >= 3 ? 8000 : 5500;
+const budget = (l) => l.beds >= 3 ? 8000 : 5500;   // hard ceiling shown in the app
+const target = (l) => l.beds >= 3 ? 7700 : 5500;   // what the group actually wants to spend
 const moveIn = (l) => (l.price || 0) * 2 + 20 * ways(l);
 function commutes(l) {
   const c = [{ k: "S", who: "Stephen", v: Math.max(l.commute_work_min ?? 0, l.commute_studio_min ?? 0) || null }, { k: "J", who: "Jared", v: l.commute_jared_min ?? null }];
@@ -323,6 +324,7 @@ const wd = (l) => { const s = String(l.wd || "").toLowerCase(); if (s.startsWith
 function flags(l) {
   const f = [];
   if ((l.price || 0) > budget(l)) f.push(["Over budget", "bad"]);
+  else if ((l.price || 0) > target(l)) f.push(["Above " + money(target(l)), "meh"]);
   if (typeof l.net === "number" && l.net < l.price) f.push(["Renews at " + money(l.price), "meh"]);
   if (l.baths != null && l.baths < 2) f.push([l.beds >= 3 ? "1 bath for 3" : "1 bath", l.beds >= 3 ? "bad" : "meh"]);
   const t = [l.name, l.catch].join(" ").toLowerCase();
@@ -362,7 +364,7 @@ function valueScore(l) {
   let ex = 0; if (/no fee|no broker/.test(txt)) ex += 2; if (l.dishwasher === true) ex += 1; if (/utilities included/.test(txt)) ex += 2; if (/jan/.test(String(l.available).toLowerCase())) ex += 1; if (l.beds >= 4) ex += 1;
   parts.push(["Extras", Math.min(5, ex), 5]);
   let pen = 0;
-  if ((l.price || 0) > budget(l)) pen += 15;
+  if ((l.price || 0) > budget(l)) pen += 15; else if ((l.price || 0) > target(l)) pen += 5;
   if (/convertible|flex|basement/.test(txt + " " + String(l.name).toLowerCase())) pen += 10;
   if (/income-restricted|income limits|lottery/.test(txt)) pen += 20;
   if (pen) parts.push(["Penalties", -pen, 0]);

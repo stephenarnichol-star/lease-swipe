@@ -211,7 +211,7 @@ textarea { width: 100%; min-height: 170px; border-radius: 14px; border: 1px soli
   <header class="top">
     <div class="brand">Lease <span>swipe</span></div>
     <div class="seg" role="group" aria-label="Bedrooms">
-      <button data-beds="all">All</button><button data-beds="2">2 bd</button><button data-beds="3">3 bd</button>
+      <button data-beds="3">3 bed</button><button data-beds="2">2 bed backup</button>
     </div>
     <button class="me" id="me" aria-label="Switch person">?</button>
   </header>
@@ -260,7 +260,7 @@ const H = { apikey: KEY, Authorization: "Bearer " + KEY, "Content-Type": "applic
 const LINES = { "7":["#b933ad","#fff"],N:["#fccc0a","#111"],Q:["#fccc0a","#111"],R:["#fccc0a","#111"],W:["#fccc0a","#111"],M:["#ff6319","#fff"],F:["#ff6319","#fff"],B:["#ff6319","#fff"],D:["#ff6319","#fff"],E:["#0039a6","#fff"],A:["#0039a6","#fff"],C:["#0039a6","#fff"],G:["#6cbe45","#fff"],L:["#a7a9ac","#111"],"4":["#00933c","#fff"],"5":["#00933c","#fff"],"6":["#00933c","#fff"],"1":["#ee352e","#fff"],"2":["#ee352e","#fff"],"3":["#ee352e","#fff"] };
 const STAGES = ["To contact","Messaged","Tour booked","Toured","Applied"];
 const ls = { get(k, d) { try { const v = localStorage.getItem("ls_" + k); return v == null ? d : JSON.parse(v); } catch { return d; } }, set(k, v) { try { localStorage.setItem("ls_" + k, JSON.stringify(v)); } catch {} } };
-const S = { L: {}, votes: [], status: {}, me: ls.get("me", null), code: ls.get("code", null), beds: ls.get("beds", "all"), sort: "share", view: "swipe", hist: [], loaded: false, err: "" };
+const S = { L: {}, votes: [], status: {}, me: ls.get("me", null), code: ls.get("code", null), beds: ls.get("beds", "3") === "2" ? "2" : "3", sort: "share", view: "swipe", hist: [], loaded: false, err: "" };
 const $ = (id) => document.getElementById(id);
 const el = (t, c, txt) => { const e = document.createElement(t); if (c) e.className = c; if (txt != null) e.textContent = txt; return e; };
 const money = (n) => typeof n === "number" ? "$" + Math.round(n).toLocaleString("en-US") : "—";
@@ -302,13 +302,14 @@ const picksOf = (who) => { const m = {}; S.votes.forEach(v => { if (v.voter === 
 const myPicks = () => picksOf(S.me);
 const yesBy = (id) => [...new Set(S.votes.filter(v => v.listing_id === id && v.pick === "yes").map(v => v.voter))];
 const live = () => Object.values(S.L).filter(l => l.status !== "gone");
-const bedOk = (l) => S.beds === "all" || (S.beds === "3" ? l.beds >= 3 : l.beds === 2);
+const section = () => (S.me === "Leo" ? "3" : S.beds);
+const bedOk = (l) => section() === "3" ? l.beds >= 3 : l.beds === 2;
 function deck() {
   const mine = myPicks();
   return live().filter(l => !mine[l.id] && bedOk(l))
     .sort((a, b) => (yesBy(b.id).length > 0) - (yesBy(a.id).length > 0) || (a.ord ?? 999) - (b.ord ?? 999));
 }
-const matches = () => live().filter(l => yesBy(l.id).length >= 2).sort((a, b) => share(a) - share(b) || worst(a) - worst(b));
+const matches = () => live().filter(l => bedOk(l) && yesBy(l.id).length >= 2).sort((a, b) => share(a) - share(b) || worst(a) - worst(b));
 
 async function api(path, opts) {
   const r = await fetch(SB + "/rest/v1/" + path, { headers: H, ...opts });
@@ -530,7 +531,7 @@ function renderDeck(force) {
   ["b-no", "b-yes", "b-info"].forEach(id => $(id).disabled = !list.length); $("b-undo").disabled = !S.hist.length;
   if (!S.loaded) { emptyIn(box, "Loading…"); return; }
   if (S.err) { emptyIn(box, "Offline", S.err, ["Retry", loadAll]); return; }
-  if (!live().some(bedOk)) { emptyIn(box, "Nothing here yet", "", ["Show all", () => setBeds("all")]); return; }
+  if (!live().some(bedOk)) { emptyIn(box, "Nothing here yet", "New places get added as they're found."); return; }
   if (!S.me) { emptyIn(box, "Who's swiping?", "Pick your name and enter the group code to start.", ["Start", openOnb]); return; }
   if (!list.length) { const m = matches().length; emptyIn(box, "You're all caught up", m ? m + " match" + (m > 1 ? "es" : "") + " so far." : "New places get added as they're found.", ["See matches", () => location.hash = "matches"]); return; }
   if (list[1]) { const u = buildCard(list[1]); u.classList.add("under"); box.append(u); }
@@ -563,14 +564,14 @@ function item(l, mode) {
 }
 function renderMatches() {
   const box = $("v-matches"); box.replaceChildren();
-  box.append(el("h1", "ptitle", "Matches"), el("p", "psub", "Places at least two of you liked. Cheapest per person first."));
+  box.append(el("h1", "ptitle", section() === "3" ? "Matches" : "2-bed backup matches"), el("p", "psub", "Places at least two of you liked. Cheapest per person first."));
   const ms = matches(); if (!ms.length) { box.append(el("p", "note", "No matches yet. Keep swiping.")); return; }
   ms.forEach(l => box.append(item(l, "match")));
 }
 function renderAll() {
   const box = $("v-all"); box.replaceChildren();
   const ls2 = Object.values(S.L).filter(bedOk);
-  box.append(el("h1", "ptitle", "All listings"), el("p", "psub", ls2.length + " places"));
+  box.append(el("h1", "ptitle", section() === "3" ? "3-bed listings" : "2-bed backups"), el("p", "psub", ls2.length + " places" + (section() === "2" ? " · Stephen + Jared only, in case Leo's out" : "")));
   const sb = el("div", "sortbar"); [["share", "Cheapest each"], ["commute", "Shortest commute"], ["new", "Newest"]].forEach(([v, t]) => { const b = el("button", null, t); b.setAttribute("aria-pressed", String(S.sort === v)); b.onclick = () => { S.sort = v; renderAll(); }; sb.append(b); }); box.append(sb);
   ls2.sort((a, b) => (a.status === "gone") - (b.status === "gone") || (S.sort === "commute" ? worst(a) - worst(b) : S.sort === "new" ? (b.ord ?? 0) - (a.ord ?? 0) : share(a) - share(b))).forEach(l => box.append(item(l, "all")));
 }
@@ -578,7 +579,8 @@ function render(force) {
   const v = ["swipe", "matches", "all"].includes(S.view) ? S.view : "swipe";
   $("v-swipe").hidden = v !== "swipe"; $("actions").hidden = v !== "swipe"; $("v-matches").hidden = v !== "matches"; $("v-all").hidden = v !== "all";
   document.querySelectorAll(".tabs a").forEach(a => a.setAttribute("aria-current", a.dataset.v === v ? "page" : "false"));
-  document.querySelectorAll(".seg button").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.beds === S.beds)));
+  document.querySelectorAll(".seg button").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.beds === section())));
+  document.querySelector(".seg").hidden = S.me === "Leo";
   $("me").textContent = S.me ? S.me[0] : "?";
   const mc = matches().length; $("mcount").hidden = !mc; $("mcount").textContent = mc;
   if (v === "swipe") renderDeck(force); else if (v === "matches") renderMatches(); else renderAll();

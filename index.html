@@ -125,6 +125,12 @@ svg.i { width: 1em; height: 1em; display: block; }
 .chip .who { width: 18px; height: 18px; border-radius: 50%; background: var(--chip); color: var(--ink); display: grid; place-items: center; font-size: 10px; font-weight: 600; }
 .chip.mine .who { background: var(--ink); color: var(--bg); }
 .bullet { width: 18px; height: 18px; border-radius: 50%; display: inline-grid; place-items: center; font-weight: 600; font-size: 10.5px; flex: none; letter-spacing: 0; }
+.tag.rat { font-variant-numeric: tabular-nums; } .tag.rat.ok { color: var(--yes); } .tag.rat.meh { color: var(--amber); } .tag.rat.bad { color: var(--no); }
+.ratbox { display: flex; gap: 12px; align-items: center; padding: 10px 12px; border-radius: 14px; background: var(--chip); }
+.ratbox .rs { flex: none; width: 44px; height: 44px; border-radius: 12px; display: grid; place-items: center; line-height: 1; box-shadow: inset 0 0 0 1.5px currentColor; }
+.ratbox .rs b { font-size: 17px; font-weight: 700; font-variant-numeric: tabular-nums; } .ratbox .rs small { display: block; font-size: 9px; opacity: .7; margin-top: 2px; text-align: center; }
+.ratbox .rt { min-width: 0; font-size: 13px; line-height: 1.4; color: var(--ink-2); } .ratbox .rt strong { display: block; color: var(--ink); font-size: 13px; font-weight: 600; letter-spacing: .01em; }
+.ratbox.ok .rs { color: var(--yes); } .ratbox.meh .rs { color: var(--amber); } .ratbox.bad .rs { color: var(--no); }
 .catch { margin: 0; font-size: 14px; line-height: 1.5; color: var(--ink-2); }
 .split { display: flex; align-items: baseline; gap: 10px; font-size: 13px; color: var(--ink-3); font-variant-numeric: tabular-nums; flex-wrap: wrap; }
 .split b { color: var(--ink-2); font-weight: 500; }
@@ -497,7 +503,7 @@ function flags(l) {
   if (sf && l.beds >= 3 && sf < 1000) f.push(["Tight for 3", "meh"]);
   if (sf && sf >= 1300) f.push(["Roomy", "good"]);
   const rt = l.rats;
-  if (rt) { if (rt.bld_ra) f.push(["Rats found in building", "bad"]); if (rt.level === "high") f.push(["Rat-heavy block", "bad"]); else if (rt.level === "med") f.push(["Some rats nearby", "meh"]); else f.push(["Few rats reported", "good"]); }
+  if (rt) { const rn = ratScore(l); if (rt.bld_ra) f.push(["Rats found in building", "bad"]); f.push(["Rat Map " + rn + "/10", ratTone(rn) === "ok" ? "good" : ratTone(rn)]); }
   return f.sort((a, b) => ({ bad: 0, meh: 1, good: 2 }[a[1]] - { bad: 0, meh: 1, good: 2 }[b[1]]));
 }
 
@@ -524,10 +530,36 @@ function valueScore(l) {
   if (/convertible|flex|basement/.test(txt + " " + String(l.name).toLowerCase())) pen += 10;
   if (/income-restricted|income limits|lottery/.test(txt)) pen += 20;
   if (pen) parts.push(["Penalties", -pen, 0]);
-  const rt = l.rats; const rp = rt ? (rt.level === "high" ? 5 : rt.level === "med" ? 2 : 0) + (rt.bld_ra ? 5 : 0) : 0;
-  if (rp) parts.push(["Rats", -rp, 0]);
+  const rn = ratScore(l); const rp = rn == null ? 0 : Math.round((10 - rn) * 0.8);
+  if (rp) parts.push(["Rats (Rat Map " + rn + "/10)", -rp, 0]);
   const r = { score: Math.max(0, Math.min(100, parts.reduce((s, p) => s + p[1], 0))), parts };
   scoreCache.set(l.id, r); return r;
+}
+// ---------- rat map score: 10 = cleanest ----------
+function ratScore(l) {
+  const r = l.rats; if (!r) return null;
+  const pts = (r.c311 || 0) + (r.near_active || 0) / 4;
+  return Math.max(0, Math.min(10, Math.round(10 - Math.min(8, pts / 3) - (r.bld_ra ? 2 : 0))));
+}
+const ratTone = (n) => n == null ? "" : n >= 8 ? "ok" : n >= 5 ? "meh" : "bad";
+function ratDebrief(l) {
+  const r = l.rats; if (!r) return "";
+  const n = ratScore(l), c = r.c311 || 0;
+  const head = n >= 9 ? "Quiet block" : n >= 7 ? "Light rat activity" : n >= 5 ? "Some rats around" : n >= 3 ? "Rat-heavy block" : "Serious rat problem";
+  let s = head + ": " + (c === 0 ? "no rat complaints" : c + " rat complaint" + (c === 1 ? "" : "s")) + " within a block this year";
+  if (r.near_total) s += ", " + r.near_active + " of " + r.near_total + " city inspections nearby found rats";
+  s += ". ";
+  if (r.bld_n == null) s += "Building not checked (exact address unknown).";
+  else if (r.bld_ra) s += "Rats found at this building " + r.bld_ra + " of " + r.bld_n + " inspections since Dec 2024.";
+  else if (r.bld_n) s += "Building passed all " + r.bld_n + " inspections since Dec 2024.";
+  else s += "No city inspections at the building since Dec 2024.";
+  return s;
+}
+function ratBox(l) {
+  const n = ratScore(l); if (n == null) return null;
+  const b = el("div", "ratbox " + ratTone(n)); const sc = el("div", "rs"); const inner = el("div"); inner.append(el("b", null, n + ""), el("small", null, "/10")); sc.append(inner);
+  const t = el("div", "rt"); t.append(el("strong", null, "Rat Map" + (l.rats.approx ? " · approx." : ""))); t.append(document.createTextNode(ratDebrief(l)));
+  b.append(sc, t); b.setAttribute("aria-label", "Rat map score " + n + " of 10. " + ratDebrief(l)); return b;
 }
 const scoreTone = (s) => s >= 75 ? "s-great" : s >= 62 ? "s-good" : s >= 48 ? "s-ok" : "s-low";
 const verdict = (s) => s >= 75 ? "Great deal" : s >= 62 ? "Good value" : s >= 48 ? "Fair value" : "Weak value";
@@ -553,7 +585,9 @@ function reasons(l) {
   if (l.beds >= 4) good.push("a spare 4th room");
   if (wd(l) !== "ok") bad.push("washer/dryer not confirmed");
   if ((l.price || 0) > target(l)) bad.push("above the " + money(target(l)) + " target");
-  if (l.rats && l.rats.bld_ra) bad.unshift("rats found in the building"); else if (l.rats && l.rats.level === "high") bad.push("rat-heavy block");
+  const rn = ratScore(l);
+  if (l.rats && l.rats.bld_ra) bad.unshift("rats found in the building"); else if (rn != null && rn <= 4) bad.push("rat-heavy block (" + rn + "/10)");
+  if (rn != null && rn >= 9) good.push("a quiet block for rats");
   if (!sf) bad.push("size not listed");
   return { good, bad };
 }
@@ -739,6 +773,7 @@ function buildCard(l) {
   commutes(l).forEach(x => { const c2 = el("span", "chip " + tone(x.v) + (x.who === S.me ? " mine" : "")); c2.append(el("span", "who", x.k), document.createTextNode(x.v != null ? x.v + " min" : "—")); ch.append(c2); });
   const badf = flags(l).find(f => f[1] === "bad"); if (badf) { const fc = el("span", "chip bad"); fc.append(el("span", "dot"), document.createTextNode(badf[0])); ch.append(fc); }
   info.append(ch);
+  const rbx = ratBox(l); if (rbx) info.append(rbx);
   if (l.catch) info.append(el("p", "catch", l.catch));
   const sp = el("div", "split"); sp.append(el("span", "lbl", "Split"));
   splitOf(l).forEach(([who, amt], k) => { if (k) sp.append(document.createTextNode("·")); const s2 = el("span"); s2.append(document.createTextNode(who[0] + " "), el("b", null, money(amt))); sp.append(s2); });
@@ -855,7 +890,7 @@ function openDetails(l, keep) {
     kv(sh, [["Stephen → work", l.commute_work_min != null ? l.commute_work_min + " min" : "—"], ["Stephen → studio", l.commute_studio_min != null ? l.commute_studio_min + " min" : "—"], ["Jared → 455 Park", l.commute_jared_min != null ? l.commute_jared_min + " min" : "—"], ["Leo → 178 5th", l.commute_leo_min != null ? l.commute_leo_min + " min" : "—"], ["Train", (l.lines || []).join(" ") + " · " + (l.station || "") + (l.walk_min != null ? " · " + l.walk_min + " min walk" : "")]]);
     if (l.rats) {
       const rt = l.rats, LV = { low: "Low", med: "Medium", high: "High" };
-      sh.append(el("div", "sec", "Rats · NYC Health data" + (rt.approx ? " · approx. location" : "")));
+      sh.append(el("div", "sec", "Rat Map · " + ratScore(l) + " / 10" + (rt.approx ? " · approx. location" : ""))); sh.append(ratBox(l));
       kv(sh, [["Block rat level", LV[rt.level] + (rt.level === "low" ? " — quiet" : rt.level === "high" ? " — among the worst on our list" : "")],
         ["311 rat complaints", rt.c311 + " within 150 m, past 12 months" + (rt.spam ? " (repeat calls from " + rt.spam.toLowerCase() + " not counted)" : "")],
         ["City inspections nearby", rt.near_total ? rt.near_active + " of " + rt.near_total + " found rats, past 12 months" : "None in past 12 months"],
@@ -894,7 +929,7 @@ function openCompare() {
       ["Sq ft", l => sqft(l), "hi", v => v ? v.toLocaleString() : "—"], ["Size source", l => sqft(l) ? (l.sqft_est ? "Est. from floor plan" : "Listed") : "Not listed"], ["Sq ft each", l => sqft(l) ? Math.round(sqft(l) / ways(l)) : null, "hi", v => v ?? "—"],
       ["Worst commute", l => worst(l), "lo", v => v != null ? v + " min" : "—"], ["Stephen", l => Math.max(l.commute_work_min ?? 0, l.commute_studio_min ?? 0) || null, "lo", v => v != null ? v + " min" : "—"],
       ["Jared", l => l.commute_jared_min ?? null, "lo", v => v != null ? v + " min" : "—"], ["Leo", l => l.commute_leo_min ?? null, "lo", v => v != null ? v + " min" : "—"],
-      ["Walk", l => l.walk_min ?? null, "lo", v => v != null ? v + " min" : "—"], ["Rat complaints", l => l.rats ? l.rats.c311 : null, "lo", v => v != null ? v + " nearby" : "—"], ["Rats in building", l => !l.rats || l.rats.bld_n == null ? "?" : l.rats.bld_ra ? "Yes" : "No"], ["W/D", l => wd(l) === "ok" ? "In unit" : "Check"],
+      ["Walk", l => l.walk_min ?? null, "lo", v => v != null ? v + " min" : "—"], ["Rat Map", l => ratScore(l), "hi", v => v != null ? v + "/10" : "—"], ["Rat complaints", l => l.rats ? l.rats.c311 : null, "lo", v => v != null ? v + " nearby" : "—"], ["Rats in building", l => !l.rats || l.rats.bld_n == null ? "?" : l.rats.bld_ra ? "Yes" : "No"], ["W/D", l => wd(l) === "ok" ? "In unit" : "Check"],
       ["Fees", l => l.fees || "—"], ["Available", l => l.available || "—"], ["Liked by", l => yesBy(l.id).join(", ") || "—"], ["Catch", l => l.catch || "—"]
     ];
     rows.forEach(([label, fn, better, fmt]) => {
@@ -977,6 +1012,7 @@ function item(l, mode) {
   const sf = sqft(l), w = worst(l);
   meta.append(document.createTextNode((l.hood || "") + " · " + l.beds + "/" + (l.baths ?? "?") + (sf ? " · " + sqTxt(l) + " ft²" : "") + (w != null ? " · " + w + " min" : ""))); m.append(meta);
   const tags = el("div", "tagrow");
+  { const rn = ratScore(l); if (rn != null) { const rt = el("span", "tag rat " + ratTone(rn), "Rats " + rn + "/10"); tags.append(rt); } }
   if (suggestedIds().has(l.id)) { const s = el("span", "tag gold"); s.append(ic("starf"), document.createTextNode("Suggested")); tags.append(s); }
   const gt = groupTier(l.id); if (gt) tags.append(el("span", "tierchip t-" + gt.tier, gt.tier));
   if (mode !== "match") { const vs = el("div", "votes"); ["Stephen", "Jared", "Leo"].forEach(n => { const pk = picksOf(n)[l.id]; if (n === "Leo" && l.beds < 3 && !pk) return; const v = el("span", "v " + (pk || "")); v.append(document.createTextNode(n[0])); if (pk) v.append(ic(pk === "super" ? "starf" : pk === "yes" ? "heartf" : "x")); vs.append(v); }); tags.append(vs); }
@@ -1043,9 +1079,9 @@ function renderAll() {
     const fb = el("div", "pills"); Object.entries(FILT).forEach(([k, [t, f]]) => { const b = el("button"); b.append(document.createTextNode(t), el("small", null, String(pool.filter(f).length))); b.setAttribute("aria-pressed", String(S.filter === k)); b.onclick = () => { S.filter = k; renderAll(); }; fb.append(b); });
     box.append(fb);
     pool = pool.filter((FILT[S.filter] || FILT.all)[1]);
-    const sb = el("div", "pills"); [["value", "Best value"], ["size", "Biggest"], ["share", "Cheapest each"], ["commute", "Shortest commute"], ["new", "Newest"]].forEach(([v, t]) => { const b = el("button", null, t); b.setAttribute("aria-pressed", String(S.sort === v)); b.onclick = () => { S.sort = v; renderAll(); }; sb.append(b); }); box.append(sb);
+    const sb = el("div", "pills"); [["value", "Best value"], ["size", "Biggest"], ["share", "Cheapest each"], ["commute", "Shortest commute"], ["rats", "Fewest rats"], ["new", "Newest"]].forEach(([v, t]) => { const b = el("button", null, t); b.setAttribute("aria-pressed", String(S.sort === v)); b.onclick = () => { S.sort = v; renderAll(); }; sb.append(b); }); box.append(sb);
     const wv = (l) => worst(l) ?? 99;
-    pool.sort((a, b) => (a.status === "gone") - (b.status === "gone") || (S.sort === "value" ? valueScore(b).score - valueScore(a).score : S.sort === "size" ? bySize(a, b) : S.sort === "commute" ? wv(a) - wv(b) : S.sort === "new" ? (b.ord ?? 0) - (a.ord ?? 0) : share(a) - share(b)));
+    pool.sort((a, b) => (a.status === "gone") - (b.status === "gone") || (S.sort === "value" ? valueScore(b).score - valueScore(a).score : S.sort === "size" ? bySize(a, b) : S.sort === "commute" ? wv(a) - wv(b) : S.sort === "new" ? (b.ord ?? 0) - (a.ord ?? 0) : S.sort === "rats" ? (ratScore(b) ?? -1) - (ratScore(a) ?? -1) || valueScore(b).score - valueScore(a).score : share(a) - share(b)));
     const list = el("div", "list"); pool.forEach(l => list.append(item(l, "all"))); box.append(list);
     if (!pool.length) box.append(el("p", "note", "Nothing in this filter yet."));
   });

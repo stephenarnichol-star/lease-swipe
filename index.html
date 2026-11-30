@@ -274,7 +274,7 @@ const H = { apikey: KEY, Authorization: "Bearer " + KEY, "Content-Type": "applic
 const LINES = { "7":["#b933ad","#fff"],N:["#fccc0a","#111"],Q:["#fccc0a","#111"],R:["#fccc0a","#111"],W:["#fccc0a","#111"],M:["#ff6319","#fff"],F:["#ff6319","#fff"],B:["#ff6319","#fff"],D:["#ff6319","#fff"],E:["#0039a6","#fff"],A:["#0039a6","#fff"],C:["#0039a6","#fff"],G:["#6cbe45","#fff"],L:["#a7a9ac","#111"],"4":["#00933c","#fff"],"5":["#00933c","#fff"],"6":["#00933c","#fff"],"1":["#ee352e","#fff"],"2":["#ee352e","#fff"],"3":["#ee352e","#fff"] };
 const STAGES = ["To contact","Messaged","Tour booked","Toured","Applied"];
 const ls = { get(k, d) { try { const v = localStorage.getItem("ls_" + k); return v == null ? d : JSON.parse(v); } catch { return d; } }, set(k, v) { try { localStorage.setItem("ls_" + k, JSON.stringify(v)); } catch {} } };
-const S = { L: {}, votes: [], status: {}, me: ls.get("me", null), code: ls.get("code", null), beds: ls.get("beds", "3") === "2" ? "2" : "3", sort: "share", view: "swipe", hist: [], loaded: false, err: "" };
+const S = { L: {}, votes: [], status: {}, me: ls.get("me", null), code: ls.get("code", null), beds: ls.get("beds", "3") === "2" ? "2" : "3", sort: "size", view: "swipe", hist: [], loaded: false, err: "" };
 const $ = (id) => document.getElementById(id);
 const el = (t, c, txt) => { const e = document.createElement(t); if (c) e.className = c; if (txt != null) e.textContent = txt; return e; };
 const money = (n) => typeof n === "number" ? "$" + Math.round(n).toLocaleString("en-US") : "—";
@@ -319,6 +319,9 @@ function flags(l) {
   const av = String(l.available || "").toLowerCase();
   if (/jan/.test(av)) f.push(["Jan move-in", "good"]); else if (/now|immediate|asap|dec|nov/.test(av)) f.push(["Available now", "meh"]);
   if (/no fee|no broker/i.test((l.fees || "") + " " + (l.concession || ""))) f.push(["No fee", "good"]);
+  const sf = sqft(l);
+  if (sf && l.beds >= 3 && sf < 1000) f.push(["Tight for 3", "meh"]);
+  if (sf && sf >= 1300) f.push(["Roomy", "good"]);
   return f.sort((a, b) => ({ bad: 0, meh: 1, good: 2 }[a[1]] - { bad: 0, meh: 1, good: 2 }[b[1]]));
 }
 
@@ -329,10 +332,17 @@ const yesBy = (id) => [...new Set(S.votes.filter(v => v.listing_id === id && v.p
 const live = () => Object.values(S.L).filter(l => l.status !== "gone");
 const section = () => (S.me === "Leo" ? "3" : S.beds);
 const bedOk = (l) => section() === "3" ? l.beds >= 3 : l.beds === 2;
+// Biggest known size first; listings without a stated size follow in research order.
+function bySize(a, b) {
+  const sa = sqft(a), sb = sqft(b);
+  if (sa && sb) return sb - sa;
+  if (sa) return -1; if (sb) return 1;
+  return (a.ord ?? 999) - (b.ord ?? 999);
+}
 function deck() {
   const mine = myPicks();
   return live().filter(l => !mine[l.id] && bedOk(l))
-    .sort((a, b) => (yesBy(b.id).length > 0) - (yesBy(a.id).length > 0) || (a.ord ?? 999) - (b.ord ?? 999));
+    .sort((a, b) => (yesBy(b.id).length > 0) - (yesBy(a.id).length > 0) || bySize(a, b));
 }
 const matches = () => live().filter(l => bedOk(l) && yesBy(l.id).length >= 2).sort((a, b) => share(a) - share(b) || worst(a) - worst(b));
 
@@ -419,7 +429,8 @@ function buildCard(l) {
   const info = el("div", "panel");
   info.append(el("div", "hood", l.hood || ""), el("h2", "name", l.name || l.address || "Listing"));
   const stats = el("div", "stats");
-  [[l.beds, "bed"], [l.baths ?? "?", "bath"], [sqft(l) ? sqft(l).toLocaleString("en-US") : "—", "sq ft"]].forEach(([n, u]) => { const s = el("div", "stat"); s.append(el("b", null, String(n)), el("span", null, u)); stats.append(s); });
+  const sf = sqft(l);
+  [[l.beds, "bed"], [l.baths ?? "?", "bath"], [sf ? sf.toLocaleString("en-US") : "—", sf ? "sq ft · " + Math.round(sf / ways(l)) + " each" : "sq ft not listed"]].forEach(([n, u]) => { const s = el("div", "stat"); s.append(el("b", null, String(n)), el("span", null, u)); stats.append(s); });
   info.append(stats);
   const pr = el("div", "price"); pr.append(el("b", null, money(l.price)), el("span", null, "/mo" + (typeof l.net === "number" && l.net < l.price ? " · net " + money(l.net) : ""))); info.append(pr);
   const r1 = el("div", "row");
@@ -428,7 +439,7 @@ function buildCard(l) {
   info.append(r1);
   const r2 = el("div", "row");
   const tr = el("span", "chip"); (l.lines || []).slice(0, 3).forEach(x => tr.append(bullet(x))); tr.append(document.createTextNode((l.walk_min != null ? l.walk_min + " min" : "") )); r2.append(tr);
-  flags(l).filter(f => f[1] !== "good").slice(0, 2).forEach(([t, lv]) => r2.append(el("span", "chip " + lv, t)));
+  flags(l).filter(f => f[1] !== "good" || f[0] === "Roomy").slice(0, 3).forEach(([t, lv]) => r2.append(el("span", "chip " + lv, t)));
   info.append(r2);
   if (l.catch) info.append(el("p", "catch", l.catch));
   const sp = el("div", "split");
@@ -605,8 +616,8 @@ function renderAll() {
   const box = $("v-all"); box.replaceChildren();
   const ls2 = Object.values(S.L).filter(bedOk);
   box.append(el("h1", "ptitle", section() === "3" ? "3-bed listings" : "2-bed backups"), el("p", "psub", ls2.length + " places" + (section() === "2" ? " · Stephen + Jared only, in case Leo's out" : "")));
-  const sb = el("div", "sortbar"); [["share", "Cheapest each"], ["commute", "Shortest commute"], ["new", "Newest"]].forEach(([v, t]) => { const b = el("button", null, t); b.setAttribute("aria-pressed", String(S.sort === v)); b.onclick = () => { S.sort = v; renderAll(); }; sb.append(b); }); box.append(sb);
-  ls2.sort((a, b) => (a.status === "gone") - (b.status === "gone") || (S.sort === "commute" ? worst(a) - worst(b) : S.sort === "new" ? (b.ord ?? 0) - (a.ord ?? 0) : share(a) - share(b))).forEach(l => box.append(item(l, "all")));
+  const sb = el("div", "sortbar"); [["size", "Biggest"], ["share", "Cheapest each"], ["commute", "Shortest commute"], ["new", "Newest"]].forEach(([v, t]) => { const b = el("button", null, t); b.setAttribute("aria-pressed", String(S.sort === v)); b.onclick = () => { S.sort = v; renderAll(); }; sb.append(b); }); box.append(sb);
+  ls2.sort((a, b) => (a.status === "gone") - (b.status === "gone") || (S.sort === "size" ? bySize(a, b) : S.sort === "commute" ? worst(a) - worst(b) : S.sort === "new" ? (b.ord ?? 0) - (a.ord ?? 0) : share(a) - share(b))).forEach(l => box.append(item(l, "all")));
 }
 function render(force) {
   const v = ["swipe", "matches", "all"].includes(S.view) ? S.view : "swipe";

@@ -2,299 +2,328 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, maximum-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Lease Swipe</title>
-<meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#000000" media="(prefers-color-scheme: dark)">
+<meta name="theme-color" content="#F5F5F3" media="(prefers-color-scheme: light)">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Lease Swipe">
 <meta name="robots" content="noindex">
 <link rel="manifest" href="manifest.json">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;500;600;700;800&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600&family=Instrument+Serif:ital@0;1&display=swap" media="print" onload="this.media='all'">
 <style>
+/* Lease Swipe — editorial luxury: Instrument Serif display, Geist UI, black/white/greys, one champagne accent. */
 :root {
-  --bg: #f7f7f7; --surface: #ffffff; --ink: #0a0a0a; --ink-2: #5c5c5c; --ink-3: #8c8c8c; --line: #e9e9e9; --chip: #f1f1f1;
-  --yes: #12b76a; --no: #f04438; --amber: #b54708; --amber-bg: #fef4e6; --red-bg: #fdecea; --green-bg: #e7f8ef;
-  --shadow: 0 12px 32px rgba(0,0,0,.10), 0 2px 6px rgba(0,0,0,.06);
-  --f: "Inter Tight", -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, sans-serif;
-  color-scheme: light;
+  --bg: #000; --surface: #0E0E0E; --raised: #161616; --line: rgba(255,255,255,.09); --line-2: rgba(255,255,255,.16);
+  --ink: #F2F2F0; --ink-2: #A1A1A0; --ink-3: #6E6E6D; --chip: rgba(255,255,255,.06);
+  --gold: #C9A96E; --gold-2: #E3CD9D; --on-gold: #14110B;
+  --yes: #30D158; --no: #FF453A; --amber: #FFB340; --lime: #A3D65A;
+  --glass: rgba(22,22,22,.62); --glass-edge: rgba(255,255,255,.12);
+  --shadow: none; --lift: 0 24px 60px rgba(0,0,0,.55);
+  --serif: "Instrument Serif", "Iowan Old Style", "Times New Roman", serif;
+  --sans: "Geist", -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", system-ui, sans-serif;
+  --ease: cubic-bezier(.32,.72,0,1);
+  color-scheme: dark;
 }
-@media (prefers-color-scheme: dark) { :root {
-  --bg: #000000; --surface: #111111; --ink: #f5f5f5; --ink-2: #a3a3a3; --ink-3: #737373; --line: #232323; --chip: #1c1c1c;
-  --amber: #fdb022; --amber-bg: #2b1d07; --red-bg: #2c0f0d; --green-bg: #082417;
-  --shadow: 0 12px 32px rgba(0,0,0,.6); color-scheme: dark } }
+@media (prefers-color-scheme: light) { :root {
+  --bg: #F5F5F3; --surface: #FFFFFF; --raised: #FFFFFF; --line: rgba(0,0,0,.08); --line-2: rgba(0,0,0,.14);
+  --ink: #0A0A0A; --ink-2: #5E5E5C; --ink-3: #6B6B69; --chip: rgba(0,0,0,.045);
+  --gold: #A8874A; --gold-2: #C9A96E; --on-gold: #FFFFFF;
+  --yes: #067647; --no: #D92D20; --amber: #B54708; --lime: #4D7C0F;
+  --glass: rgba(255,255,255,.72); --glass-edge: rgba(0,0,0,.08);
+  --shadow: 0 1px 2px rgba(0,0,0,.04), 0 12px 40px rgba(0,0,0,.08); --lift: 0 24px 60px rgba(0,0,0,.18);
+  color-scheme: light } }
 * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
-html, body { margin: 0; height: 100%; background: var(--bg); color: var(--ink); font-family: var(--f); -webkit-font-smoothing: antialiased; overscroll-behavior: none; }
-body { overflow: hidden; font-size: 16px; }
+html { touch-action: manipulation; }
+html, body { margin: 0; height: 100%; background: var(--bg); color: var(--ink); font-family: var(--sans); -webkit-font-smoothing: antialiased; overscroll-behavior: none; }
+body { overflow: hidden; font-size: 15px; line-height: 1.45; }
 button { font: inherit; color: inherit; border: 0; background: none; cursor: pointer; padding: 0; }
 a { color: inherit; }
 [hidden] { display: none !important; }
-:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
+:focus-visible { outline: 1.5px solid var(--gold); outline-offset: 3px; border-radius: 8px; }
+svg.i { width: 1em; height: 1em; display: block; }
+.glass { background: var(--glass); -webkit-backdrop-filter: blur(24px) saturate(1.6); backdrop-filter: blur(24px) saturate(1.6); box-shadow: inset 0 0 0 .5px var(--glass-edge); }
 
 .app { height: 100dvh; display: grid; grid-template-rows: auto 1fr auto auto; max-width: 520px; margin: 0 auto;
-  padding: env(safe-area-inset-top) max(14px, env(safe-area-inset-right)) 0 max(14px, env(safe-area-inset-left)); }
+  padding: env(safe-area-inset-top) max(16px, env(safe-area-inset-right)) 0 max(16px, env(safe-area-inset-left)); }
 
 /* top bar */
-.top { display: flex; align-items: center; justify-content: space-between; gap: 10px; height: 56px; }
-.brand { font-weight: 800; font-size: 1.3rem; letter-spacing: -.03em; }
-.brand span { color: var(--ink-3); font-weight: 600; }
-.seg { display: flex; background: var(--chip); border-radius: 999px; padding: 3px; }
-.seg button { font-size: .85rem; font-weight: 600; color: var(--ink-2); padding: 6px 12px; border-radius: 999px; }
-.seg button[aria-pressed="true"] { background: var(--surface); color: var(--ink); box-shadow: 0 1px 4px rgba(0,0,0,.12); }
-.me { width: 36px; height: 36px; border-radius: 50%; background: var(--ink); color: var(--bg); font-weight: 700; display: grid; place-items: center; font-size: .95rem; }
+.top { display: flex; align-items: center; justify-content: space-between; gap: 10px; height: 58px; }
+.brand { font-family: var(--serif); font-size: 27px; line-height: 1; letter-spacing: -.01em; white-space: nowrap; }
+.brand em { color: var(--ink-3); }
+.seg { display: flex; background: var(--chip); border-radius: 999px; padding: 3px; height: 34px; }
+.seg button { font-size: 13px; font-weight: 500; color: var(--ink-2); padding: 0 13px; border-radius: 999px; transition: background .2s, color .2s; }
+.seg button[aria-pressed="true"] { background: var(--raised); color: var(--ink); box-shadow: inset 0 0 0 .5px var(--line-2), var(--shadow); }
+.me { width: 34px; height: 34px; border-radius: 50%; display: grid; place-items: center; font-weight: 500; font-size: 13px; color: var(--ink); background: var(--chip); box-shadow: inset 0 0 0 .5px var(--line-2); }
 
 /* deck */
-.stage { position: relative; min-height: 0; padding-top: 4px; }
-.deck { position: absolute; inset: 4px 0 0 0; }
-.card { position: absolute; inset: 0; border-radius: 24px; overflow: hidden; background: var(--surface); box-shadow: var(--shadow); border: 1px solid var(--line);
-  touch-action: pan-y; user-select: none; -webkit-user-select: none; will-change: transform; color: var(--ink); display: flex; flex-direction: column; }
-.media { position: relative; flex: 0 0 42%; min-height: 180px; width: 100%; background: #0d0d0d; overflow: hidden; }
-.media img.blur { position: absolute; inset: -30px; width: calc(100% + 60px); height: calc(100% + 60px); object-fit: cover; filter: blur(22px) brightness(.55); pointer-events: none; }
-.media img.main { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; pointer-events: none; -webkit-user-drag: none; }
-.media img.main.fp { object-fit: contain; background: #fff; padding: 30px 8px 8px; }
-.media .nav { position: absolute; top: 50%; transform: translateY(-50%); width: 38px; height: 38px; border-radius: 50%; background: rgba(255,255,255,.92); color: #000; display: grid; place-items: center; font-size: 22px; font-weight: 700; z-index: 3; box-shadow: 0 2px 8px rgba(0,0,0,.25); }
-.media .nav.l { left: 10px; } .media .nav.r { right: 10px; }
-.media .nav:disabled { opacity: 0; pointer-events: none; }
-.media .count { position: absolute; right: 10px; bottom: 10px; z-index: 3; font-size: .78rem; font-weight: 700; color: #fff; background: rgba(0,0,0,.6); padding: 5px 9px; border-radius: 999px; }
-.media .fpbtn { position: absolute; left: 10px; bottom: 10px; z-index: 3; font-size: .8rem; font-weight: 700; color: #000; background: #fff; padding: 6px 11px; border-radius: 999px; box-shadow: 0 2px 8px rgba(0,0,0,.25); }
-.media .expand { position: absolute; inset: 0; z-index: 2; }
-.score { position: absolute; top: 20px; right: 10px; z-index: 4; width: 54px; height: 54px; border-radius: 16px; display: flex; flex-direction: column; align-items: center; justify-content: center; color: #fff; box-shadow: 0 4px 14px rgba(0,0,0,.35); border: 2px solid rgba(255,255,255,.9); pointer-events: none; }
-.score b { font-size: 1.35rem; font-weight: 800; line-height: 1; font-variant-numeric: tabular-nums; letter-spacing: -.02em; }
-.score span { font-size: .55rem; font-weight: 800; text-transform: uppercase; letter-spacing: .08em; opacity: .9; margin-top: 2px; }
-.score.s-great { background: #0f9d58; } .score.s-good { background: #65a30d; } .score.s-ok { background: #d97706; } .score.s-low { background: #dc2626; }
-.score.mini { top: 4px; right: 4px; width: 34px; height: 34px; border-radius: 10px; border-width: 1.5px; }
-.score.mini b { font-size: .95rem; } .score.mini span { display: none; }
-.thumbwrap { position: relative; width: 84px; height: 84px; }
-.scorebar { display: grid; gap: 6px; }
-.scorebar .r { display: grid; grid-template-columns: 1fr 90px 44px; gap: 8px; align-items: center; font-size: .88rem; }
-.scorebar .r i { display: block; height: 6px; border-radius: 6px; background: var(--chip); overflow: hidden; }
-.scorebar .r i em { display: block; height: 100%; background: var(--ink); border-radius: 6px; }
-.scorebar .r span { text-align: right; font-weight: 700; font-variant-numeric: tabular-nums; }
-.scorebar .r.pen span { color: var(--no); }
-.panel { flex: 1 1 auto; min-height: 0; overflow-y: auto; overscroll-behavior: contain; -webkit-overflow-scrolling: touch; padding: 14px 16px 18px; display: flex; flex-direction: column; gap: 8px; }
-.panel .hood { color: var(--ink-3); }
-.panel .price span { color: var(--ink-2); opacity: 1; }
-.panel .chip { background: var(--chip); backdrop-filter: none; -webkit-backdrop-filter: none; color: var(--ink); }
-.panel .chip.ok { background: var(--green-bg); color: var(--yes); } .panel .chip.bad { background: var(--red-bg); color: var(--no); } .panel .chip.meh { background: var(--amber-bg); color: var(--amber); }
-.panel .chip .who { background: var(--ink); color: var(--bg); }
-.panel > * { flex-shrink: 0; }
-.stats { display: grid; grid-template-columns: repeat(3, 1fr); background: var(--chip); border-radius: 14px; overflow: hidden; }
-.stat { padding: 9px 6px; text-align: center; display: flex; flex-direction: column; gap: 1px; }
-.stat + .stat { border-left: 1px solid var(--line); }
-.stat b { font-size: 1.35rem; font-weight: 800; letter-spacing: -.02em; font-variant-numeric: tabular-nums; }
-.stat span { font-size: .74rem; font-weight: 600; color: var(--ink-2); text-transform: uppercase; letter-spacing: .06em; }
-.split { border: 1px solid var(--line); border-radius: 14px; padding: 10px 12px; display: flex; flex-direction: column; gap: 8px; }
-.split .sh { display: flex; justify-content: space-between; align-items: baseline; font-size: .85rem; }
-.split .sh span { color: var(--ink-2); font-variant-numeric: tabular-nums; }
-.srow { display: grid; grid-template-columns: repeat(auto-fit, minmax(0, 1fr)); gap: 8px; }
-.sp { display: flex; flex-direction: column; align-items: flex-start; gap: 2px; }
-.sp .who { width: 22px; height: 22px; border-radius: 50%; background: var(--ink); color: var(--bg); display: grid; place-items: center; font-size: .72rem; font-weight: 800; }
-.sp b { font-size: 1.1rem; font-weight: 800; font-variant-numeric: tabular-nums; }
-.sp small { font-size: .72rem; color: var(--ink-3); font-weight: 600; }
-.panel .catch { margin: 0; font-size: .9rem; line-height: 1.35; color: var(--ink-2); display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
-.panel .more { align-self: flex-start; font-size: .88rem; font-weight: 700; text-decoration: underline; text-underline-offset: 3px; }
-.lb { position: fixed; inset: 0; z-index: 40; background: #000; display: flex; flex-direction: column; }
-.lb .strip { flex: 1; display: flex; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; }
-.lb .strip img { flex: none; width: 100%; height: 100%; object-fit: contain; scroll-snap-align: center; }
-.lb .strip img.fp { background: #fff; }
-.lb .bar { display: flex; justify-content: space-between; align-items: center; color: #fff; padding: calc(10px + env(safe-area-inset-top)) 16px 10px; font-weight: 700; }
-.lb .bar button { color: #fff; font-size: 1.6rem; width: 44px; height: 44px; }
-.card.under { transform: scale(.95) translateY(10px); opacity: .55; pointer-events: none; }
-.card.fly { transition: transform .32s cubic-bezier(.2,.7,.3,1), opacity .32s; }
-.card.snap { transition: transform .22s ease-out; }
-.card img.bg { position: absolute; inset: -40px; width: calc(100% + 80px); height: calc(100% + 80px); object-fit: cover; filter: blur(28px) brightness(.6) saturate(1.2); pointer-events: none; }
-.card img.ph { position: absolute; left: 0; right: 0; top: 0; width: 100%; height: 54%; object-fit: cover; pointer-events: none; -webkit-user-drag: none;
-  -webkit-mask-image: linear-gradient(180deg, #000 82%, transparent); mask-image: linear-gradient(180deg, #000 82%, transparent); }
-.card img.ph.fp { object-fit: contain; background: #fff; height: 60%; padding: 36px 10px 10px; -webkit-mask-image: none; mask-image: none; }
-.card.fpmode img.bg { filter: blur(28px) brightness(.35); }
-.card .noph { position: absolute; inset: 0; background: linear-gradient(160deg, #2b2b2b, #0d0d0d); }
-.bars { position: absolute; top: 10px; left: 12px; right: 12px; display: flex; gap: 4px; z-index: 3; }
-.bars i { flex: 1; height: 3px; border-radius: 3px; background: rgba(255,255,255,.4); }
+.stage { position: relative; min-height: 0; }
+.deck { position: absolute; inset: 2px 0 0 0; }
+.card { position: absolute; inset: 0; border-radius: 28px; overflow: hidden; background: var(--surface); box-shadow: inset 0 0 0 .5px var(--line), var(--shadow);
+  touch-action: pan-y; user-select: none; -webkit-user-select: none; will-change: transform; display: flex; flex-direction: column; }
+.card.under { transform: scale(.94) translateY(10px); opacity: .5; pointer-events: none; }
+.card.promote { transition: transform .42s var(--ease), opacity .42s var(--ease); }
+.card.fly { transition: transform .38s var(--ease), opacity .38s var(--ease); }
+.card.snap { transition: transform .3s var(--ease); }
+.media { position: relative; flex: 0 0 52%; min-height: 200px; overflow: hidden; background: #0b0b0b; }
+.media img.main { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; pointer-events: none; -webkit-user-drag: none; transition: opacity .25s; }
+.media img.main.fp { object-fit: contain; background: #fff; padding: 34px 10px 10px; }
+.media .fade { position: absolute; inset: auto 0 0 0; height: 34%; background: linear-gradient(transparent, var(--surface)); pointer-events: none; }
+.media .noph { position: absolute; inset: 0; background: radial-gradient(120% 80% at 30% 20%, #262626, #0b0b0b); }
+.media .expand { position: absolute; inset: 0; z-index: 1; }
+.bars { position: absolute; top: 12px; left: 14px; right: 14px; display: flex; gap: 3px; z-index: 3; }
+.bars i { flex: 1; height: 2px; border-radius: 2px; background: rgba(255,255,255,.35); }
 .bars i.on { background: #fff; }
-.tag { position: absolute; top: 22px; z-index: 3; font-size: .78rem; font-weight: 700; padding: 6px 10px; border-radius: 999px; background: rgba(0,0,0,.55); backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px); }
-.tag.l { left: 12px; } .tag.r { right: 12px; } .tag.liked { background: var(--yes); }
-.shade { position: absolute; inset: 0; background: linear-gradient(180deg, rgba(0,0,0,.25) 0%, rgba(0,0,0,0) 14%, rgba(0,0,0,0) 50%, rgba(0,0,0,.35) 66%, rgba(0,0,0,.7) 100%); pointer-events: none; }
-.info { position: absolute; left: 0; right: 0; bottom: 0; padding: 18px 18px 16px; display: flex; flex-direction: column; gap: 8px; z-index: 2; pointer-events: none; }
-.hood { font-size: .82rem; font-weight: 600; text-transform: uppercase; letter-spacing: .08em; opacity: .85; }
-.name { font-size: 1.55rem; font-weight: 800; letter-spacing: -.02em; line-height: 1.05; margin: 0; text-wrap: balance; }
-.price { display: flex; align-items: baseline; gap: 8px; flex-wrap: wrap; }
-.price b { font-size: 2rem; font-weight: 800; letter-spacing: -.03em; font-variant-numeric: tabular-nums; }
-.price span { font-size: .95rem; opacity: .85; font-variant-numeric: tabular-nums; }
-.row { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; }
-.chip { display: inline-flex; align-items: center; gap: 6px; height: 30px; padding: 0 10px; border-radius: 999px; background: rgba(255,255,255,.16); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); font-size: .88rem; font-weight: 600; font-variant-numeric: tabular-nums; white-space: nowrap; }
-.chip.ok { background: rgba(18,183,106,.85); } .chip.bad { background: rgba(240,68,56,.9); } .chip.meh { background: rgba(247,144,9,.9); }
-.chip .who { width: 20px; height: 20px; border-radius: 50%; background: rgba(255,255,255,.9); color: #000; display: grid; place-items: center; font-size: .7rem; font-weight: 800; }
-.bullet { width: 22px; height: 22px; border-radius: 50%; display: inline-grid; place-items: center; font-weight: 800; font-size: .78rem; flex: none; }
-.ibtn { position: absolute; right: 14px; bottom: 16px; z-index: 4; width: 40px; height: 40px; border-radius: 50%; background: #fff; color: #000; display: grid; place-items: center; font-weight: 800; font-family: Georgia, serif; font-size: 1.1rem; box-shadow: 0 4px 14px rgba(0,0,0,.3); }
-.stamp { position: absolute; top: 48px; z-index: 5; font-weight: 800; font-size: 2.2rem; letter-spacing: .04em; padding: 2px 14px; border: 4px solid currentColor; border-radius: 10px; opacity: 0; pointer-events: none; }
-.stamp.yes { left: 18px; color: #3ee28f; transform: rotate(-14deg); }
-.stamp.no { right: 18px; color: #ff6b5e; transform: rotate(14deg); }
+.nav { position: absolute; top: 46%; transform: translateY(-50%); width: 34px; height: 34px; border-radius: 50%; z-index: 3; display: grid; place-items: center; color: #fff; font-size: 14px;
+  background: rgba(0,0,0,.35); -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px); box-shadow: inset 0 0 0 .5px rgba(255,255,255,.18); transition: opacity .2s; }
+.nav.l { left: 10px; } .nav.r { right: 10px; } .nav:disabled { opacity: 0; pointer-events: none; }
+.pill { position: absolute; z-index: 3; display: inline-flex; align-items: center; gap: 6px; height: 28px; padding: 0 11px; border-radius: 999px; font-size: 12px; font-weight: 500; letter-spacing: .01em; color: #fff;
+  background: rgba(0,0,0,.42); -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px); box-shadow: inset 0 0 0 .5px rgba(255,255,255,.16); }
+.pill .i { width: 12px; height: 12px; }
+.pill.who { top: 24px; left: 14px; }
+.pill.sugg { left: 14px; color: var(--on-gold); background: linear-gradient(135deg, var(--gold-2), var(--gold)); box-shadow: none; font-weight: 600; }
+.pill.fpbtn { bottom: 16px; left: 14px; }
+.pill.fptag { top: 24px; right: 70px; }
+
+/* score ring */
+.score { --p: 50; --tone: var(--ink-2); position: absolute; top: 22px; right: 14px; z-index: 4; width: 50px; height: 50px; border-radius: 50%; padding: 3px; cursor: pointer;
+  background: conic-gradient(var(--tone) calc(var(--p) * 1%), rgba(255,255,255,.16) 0); transition: transform .15s var(--ease); }
+.score:active { transform: scale(.92); }
+.score .in { width: 100%; height: 100%; border-radius: 50%; display: grid; place-items: center; background: rgba(8,8,8,.78); -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px); }
+.score b { color: #fff; font-weight: 600; font-size: 16px; letter-spacing: -.02em; font-variant-numeric: tabular-nums; line-height: 1; }
+.score.s-great { --tone: #30D158; } .score.s-good { --tone: #A3D65A; } .score.s-ok { --tone: #FFB340; } .score.s-low { --tone: #FF453A; }
+.score.mini { position: absolute; top: -6px; right: -6px; width: 30px; height: 30px; padding: 2px; }
+.score.mini b { font-size: 11px; }
+.score.inline { position: relative; top: 0; right: 0; flex: none; }
+
+/* panel */
+.panel { flex: 1 1 auto; min-height: 0; overflow-y: auto; overscroll-behavior: contain; padding: 4px 20px 18px; display: flex; flex-direction: column; gap: 12px; }
+.panel > * { flex-shrink: 0; }
+.eyebrow { display: flex; align-items: center; gap: 8px; font-size: 11px; font-weight: 500; letter-spacing: .12em; text-transform: uppercase; color: var(--ink-3); min-width: 0; }
+.eyebrow .lines { display: inline-flex; gap: 3px; }
+.eyebrow .walk { letter-spacing: .04em; }
+.name { font-family: var(--serif); font-weight: 400; font-size: 30px; line-height: 1.04; letter-spacing: -.01em; margin: -4px 0 0; text-wrap: balance; }
+.priceline { display: flex; align-items: baseline; gap: 10px; flex-wrap: wrap; }
+.priceline b { font-size: 26px; font-weight: 600; letter-spacing: -.03em; font-variant-numeric: tabular-nums; }
+.priceline span { font-size: 13px; color: var(--ink-3); font-variant-numeric: tabular-nums; }
+.priceline span strong { color: var(--ink-2); font-weight: 500; }
+.stats { display: grid; grid-template-columns: repeat(3, 1fr); border-top: .5px solid var(--line); border-bottom: .5px solid var(--line); }
+.stat { padding: 10px 4px; display: flex; flex-direction: column; gap: 2px; }
+.stat + .stat { border-left: .5px solid var(--line); padding-left: 14px; }
+.stat b { font-size: 20px; font-weight: 500; letter-spacing: -.02em; font-variant-numeric: tabular-nums; line-height: 1.1; }
+.stat span { font-size: 10.5px; font-weight: 500; letter-spacing: .1em; text-transform: uppercase; color: var(--ink-3); }
+.chips { display: flex; gap: 6px; flex-wrap: wrap; }
+.chip { display: inline-flex; align-items: center; gap: 6px; height: 28px; padding: 0 10px; border-radius: 999px; font-size: 13px; font-weight: 500; color: var(--ink-2); box-shadow: inset 0 0 0 .5px var(--line-2); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.chip .dot { width: 6px; height: 6px; border-radius: 50%; background: currentColor; }
+.chip.ok { color: var(--yes); } .chip.bad { color: var(--no); } .chip.meh { color: var(--amber); }
+.chip .who { width: 18px; height: 18px; border-radius: 50%; background: var(--chip); color: var(--ink); display: grid; place-items: center; font-size: 10px; font-weight: 600; }
+.chip.me .who { background: var(--ink); color: var(--bg); }
+.bullet { width: 18px; height: 18px; border-radius: 50%; display: inline-grid; place-items: center; font-weight: 600; font-size: 10.5px; flex: none; letter-spacing: 0; }
+.catch { margin: 0; font-size: 14px; line-height: 1.5; color: var(--ink-2); }
+.split { display: flex; align-items: baseline; gap: 10px; font-size: 13px; color: var(--ink-3); font-variant-numeric: tabular-nums; flex-wrap: wrap; }
+.split b { color: var(--ink-2); font-weight: 500; }
+.split .lbl { font-size: 10.5px; font-weight: 500; letter-spacing: .1em; text-transform: uppercase; }
+.more { align-self: flex-start; font-size: 13px; font-weight: 500; color: var(--ink); display: inline-flex; gap: 6px; align-items: center; padding: 8px 0; }
+.more .i { width: 14px; height: 14px; }
+.stamp { position: absolute; inset: 0; z-index: 6; pointer-events: none; opacity: 0; display: grid; place-items: center; }
+.stamp.yes { background: rgba(48,209,88,.18); color: #30D158; } .stamp.no { background: rgba(255,69,58,.18); color: #FF453A; } .stamp.super { background: rgba(201,169,110,.22); color: var(--gold-2); }
+.stamp .i { width: 64px; height: 64px; transform: scale(.6); transition: transform .2s var(--ease); filter: drop-shadow(0 6px 20px rgba(0,0,0,.4)); }
 
 /* actions */
-.actions { display: flex; justify-content: center; align-items: center; gap: 18px; padding: 14px 0 12px; }
-.act { width: 64px; height: 64px; border-radius: 50%; background: var(--surface); box-shadow: var(--shadow); display: grid; place-items: center; transition: transform .12s; }
-.act:active { transform: scale(.92); }
-.act svg { width: 28px; height: 28px; }
-.act.no { color: var(--no); } .act.yes { color: var(--yes); }
-.act.sm { width: 46px; height: 46px; color: var(--ink-2); } .act.sm svg { width: 20px; height: 20px; }
-.act:disabled { opacity: .3; }
+.actions { display: flex; justify-content: center; align-items: center; gap: 16px; padding: 14px 0 12px; }
+.act { width: 60px; height: 60px; border-radius: 50%; background: var(--raised); box-shadow: inset 0 0 0 .5px var(--line-2), var(--shadow); display: grid; place-items: center; transition: transform .09s ease-out; }
+.act .i { width: 24px; height: 24px; }
+.act.pressed, .act:active { transform: scale(.9); }
+.act.no { color: var(--no); } .act.yes { color: var(--yes); } .act.star { width: 50px; height: 50px; color: var(--gold); } .act.star .i { width: 22px; height: 22px; }
+.act.sm { width: 44px; height: 44px; color: var(--ink-3); } .act.sm .i { width: 19px; height: 19px; }
+.act:disabled { opacity: .28; }
 
 /* tabs */
-.tabs { display: flex; border-top: 1px solid var(--line); margin: 0 calc(-1 * max(14px, env(safe-area-inset-left))) 0 calc(-1 * max(14px, env(safe-area-inset-right)));
-  padding: 6px max(14px, env(safe-area-inset-right)) calc(6px + env(safe-area-inset-bottom)) max(14px, env(safe-area-inset-left)); background: var(--bg); }
-.tabs a { flex: 1; display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 6px 0; text-decoration: none; color: var(--ink-3); font-size: .74rem; font-weight: 600; }
-.tabs a svg { width: 24px; height: 24px; }
+.tabs { display: flex; margin: 0 calc(-1 * max(16px, env(safe-area-inset-left))) 0 calc(-1 * max(16px, env(safe-area-inset-right)));
+  padding: 6px max(16px, env(safe-area-inset-right)) calc(4px + env(safe-area-inset-bottom)) max(16px, env(safe-area-inset-left)); }
+.tabs a { position: relative; flex: 1; display: flex; flex-direction: column; align-items: center; gap: 3px; padding: 6px 0 10px; text-decoration: none; color: var(--ink-3); font-size: 10px; font-weight: 500; letter-spacing: .02em; transition: color .2s; }
+.tabs a .i { width: 22px; height: 22px; }
 .tabs a[aria-current="page"] { color: var(--ink); }
-.badge { background: var(--no); color: #fff; border-radius: 999px; font-size: .68rem; padding: 1px 6px; margin-left: 2px; }
+.tabs a[aria-current="page"]::after { content: ""; position: absolute; bottom: 2px; width: 4px; height: 4px; border-radius: 50%; background: var(--gold); }
+.tabs .dotb { position: absolute; top: 4px; left: calc(50% + 8px); width: 7px; height: 7px; border-radius: 50%; background: var(--gold); box-shadow: 0 0 0 2px var(--bg); }
 
-/* lists */
-.page { min-height: 0; overflow-y: auto; padding: 4px 0 18px; display: flex; flex-direction: column; gap: 10px; }
+/* pages */
+.page { min-height: 0; overflow-y: auto; padding: 2px 0 110px; display: flex; flex-direction: column; gap: 12px; animation: pagein .22s ease-out; }
 .page > * { flex-shrink: 0; }
-.ptitle { font-size: 1.6rem; font-weight: 800; letter-spacing: -.03em; margin: 4px 0 0; }
-.psub { color: var(--ink-2); font-size: .92rem; margin: -4px 0 4px; }
-.item { display: grid; grid-template-columns: 84px 1fr; gap: 12px; background: var(--surface); border-radius: 18px; padding: 10px; border: 1px solid var(--line); }
-.item.gone { opacity: .45; }
-.item .score { top: 4px; right: 4px; }
-.thumb { width: 84px; height: 84px; border-radius: 12px; object-fit: cover; background: var(--chip); display: block; }
-.im { min-width: 0; display: flex; flex-direction: column; gap: 5px; }
-.it { display: flex; justify-content: space-between; gap: 8px; align-items: baseline; }
-.it b { font-size: 1rem; font-weight: 700; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.it span { font-weight: 800; font-variant-numeric: tabular-nums; white-space: nowrap; }
-.meta { color: var(--ink-2); font-size: .84rem; display: flex; gap: 6px; align-items: center; flex-wrap: wrap; }
-.meta .bullet { width: 18px; height: 18px; font-size: .66rem; }
-.votes { display: flex; gap: 5px; flex-wrap: wrap; }
-.v { font-size: .76rem; font-weight: 700; border-radius: 999px; padding: 3px 8px; background: var(--chip); color: var(--ink-2); }
-.v.yes { background: var(--green-bg); color: var(--yes); } .v.no { background: var(--red-bg); color: var(--no); }
-.btns { display: flex; gap: 6px; flex-wrap: wrap; }
-.b { font-size: .82rem; font-weight: 700; border-radius: 999px; padding: 7px 12px; background: var(--chip); min-height: 34px; }
-.b.dark { background: var(--ink); color: var(--bg); }
-.b.on-yes { background: var(--yes); color: #fff; } .b.on-no { background: var(--no); color: #fff; }
-.stagept { font-size: .8rem; font-weight: 700; }
-.sortbar { display: flex; gap: 6px; overflow-x: auto; scrollbar-width: none; }
-.sortbar button { font-size: .84rem; font-weight: 600; padding: 7px 12px; border-radius: 999px; background: var(--chip); color: var(--ink-2); white-space: nowrap; }
-.sortbar button[aria-pressed="true"] { background: var(--ink); color: var(--bg); }
+@keyframes pagein { from { opacity: 0; transform: translateY(6px); } }
+.ptitle { font-family: var(--serif); font-weight: 400; font-size: 36px; line-height: 1.02; letter-spacing: -.01em; margin: 6px 0 0; }
+.psub { color: var(--ink-3); font-size: 13px; margin: -6px 0 2px; }
+.h2 { font-family: var(--serif); font-weight: 400; font-size: 26px; margin: 10px 0 -2px; }
+.pills { display: flex; gap: 6px; overflow-x: auto; scrollbar-width: none; margin: 0 calc(-1 * max(16px, env(safe-area-inset-left))); padding: 0 max(16px, env(safe-area-inset-left)); }
+.pills::-webkit-scrollbar { display: none; }
+.pills button { height: 32px; padding: 0 13px; border-radius: 999px; font-size: 13px; font-weight: 500; color: var(--ink-2); background: var(--chip); white-space: nowrap; transition: background .2s, color .2s; }
+.pills button[aria-pressed="true"] { background: var(--raised); color: var(--ink); box-shadow: inset 0 0 0 .5px var(--line-2), var(--shadow); }
+.pills button small { color: var(--ink-3); margin-left: 4px; font-size: 12px; }
+.list { display: flex; flex-direction: column; }
+.item { display: grid; grid-template-columns: 72px 1fr; gap: 14px; padding: 14px 0; border-bottom: .5px solid var(--line); cursor: pointer; animation: rowin .3s var(--ease) both; }
+.item:nth-child(n+9) { animation: none; }
+@keyframes rowin { from { opacity: 0; transform: translateY(8px); } }
+.item.gone { opacity: .4; }
+.item.sel .thumbwrap::after { content: ""; position: absolute; inset: -3px; border-radius: 17px; box-shadow: 0 0 0 1.5px var(--gold); }
+.thumbwrap { position: relative; width: 72px; height: 72px; }
+.thumb { width: 72px; height: 72px; border-radius: 14px; object-fit: cover; background: var(--chip); display: block; }
+.im { min-width: 0; display: flex; flex-direction: column; gap: 4px; }
+.it { display: flex; justify-content: space-between; gap: 10px; align-items: baseline; }
+.it b { font-family: var(--serif); font-weight: 400; font-size: 19px; line-height: 1.15; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.it span { font-weight: 600; font-size: 14px; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.meta { color: var(--ink-3); font-size: 12.5px; display: flex; gap: 6px; align-items: center; flex-wrap: wrap; }
+.meta .bullet { width: 15px; height: 15px; font-size: 9px; }
+.tagrow { display: flex; gap: 6px; align-items: center; flex-wrap: wrap; font-size: 11.5px; color: var(--ink-3); }
+.tag { display: inline-flex; align-items: center; gap: 4px; height: 20px; padding: 0 8px; border-radius: 999px; font-size: 11px; font-weight: 500; box-shadow: inset 0 0 0 .5px var(--line-2); color: var(--ink-2); }
+.tag.gold { color: var(--on-gold); background: linear-gradient(135deg, var(--gold-2), var(--gold)); box-shadow: none; }
+.tag .i { width: 10px; height: 10px; }
+.votes { display: flex; gap: 5px; }
+.v { display: inline-flex; align-items: center; gap: 3px; height: 20px; padding: 0 7px; border-radius: 999px; font-size: 11px; font-weight: 500; color: var(--ink-3); box-shadow: inset 0 0 0 .5px var(--line); }
+.v .i { width: 10px; height: 10px; }
+.v.yes { color: var(--yes); } .v.no { color: var(--no); } .v.super { color: var(--gold); }
+.btns { display: flex; gap: 6px; margin-top: 4px; }
+.b { height: 32px; min-width: 32px; padding: 0 10px; border-radius: 999px; display: inline-flex; align-items: center; justify-content: center; gap: 5px; font-size: 12.5px; font-weight: 500; color: var(--ink-2); box-shadow: inset 0 0 0 .5px var(--line-2); transition: background .15s, color .15s, transform .1s; }
+.b:active { transform: scale(.94); }
+.b .i { width: 15px; height: 15px; }
+.b.on-yes { color: var(--yes); background: rgba(48,209,88,.12); box-shadow: inset 0 0 0 .5px rgba(48,209,88,.4); }
+.b.on-no { color: var(--no); background: rgba(255,69,58,.12); box-shadow: inset 0 0 0 .5px rgba(255,69,58,.4); }
+.b.on-star { color: var(--gold); background: rgba(201,169,110,.14); box-shadow: inset 0 0 0 .5px rgba(201,169,110,.5); }
+.b.solid { background: var(--ink); color: var(--bg); box-shadow: none; }
+.stagept { font-size: 12px; color: var(--ink-2); }
+.tierchip { display: inline-grid; place-items: center; width: 20px; height: 20px; border-radius: 6px; font-family: var(--serif); font-size: 14px; }
+.t-S { background: linear-gradient(135deg, var(--gold-2), var(--gold)); color: var(--on-gold); } .t-A { background: var(--ink); color: var(--bg); }
+.t-B { background: #8E8E8C; color: #0A0A0A; } .t-C { background: #5A5A58; color: #F2F2F0; } .t-D { background: #3A3A38; color: #F2F2F0; }
+.empty { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; gap: 12px; padding: 28px; color: var(--ink-2); }
+.empty strong { font-family: var(--serif); font-weight: 400; font-size: 32px; color: var(--ink); line-height: 1.05; }
+.cta { height: 52px; padding: 0 26px; border-radius: 999px; background: var(--ink); color: var(--bg); font-weight: 500; font-size: 15px; }
+.note { font-size: 13.5px; line-height: 1.5; color: var(--ink-2); margin: 0; }
 
-.empty { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; gap: 10px; padding: 24px; color: var(--ink-2); }
-.empty strong { font-size: 1.5rem; font-weight: 800; color: var(--ink); letter-spacing: -.02em; }
-.pill-btn { background: var(--ink); color: var(--bg); font-weight: 700; padding: 13px 22px; border-radius: 999px; }
+/* tiers */
+.tierhead { display: flex; justify-content: space-between; align-items: flex-end; gap: 10px; }
+.tiers { display: flex; flex-direction: column; gap: 2px; border-radius: 18px; overflow: hidden; }
+.tierrow { display: grid; grid-template-columns: 48px 1fr; min-height: 96px; background: var(--surface); }
+.tierrow .lbl { display: grid; place-items: center; font-family: var(--serif); font-size: 30px; }
+.tierrow .slots { display: flex; gap: 10px; overflow-x: auto; padding: 10px 12px; scrollbar-width: none; align-items: center; }
+.tierrow .slots::-webkit-scrollbar { display: none; }
+.tierrow .empty-t { color: var(--ink-3); font-size: 12.5px; }
+.tcard { position: relative; flex: none; width: 96px; display: flex; flex-direction: column; gap: 5px; cursor: pointer; }
+.tcard img, .tcard .ph { width: 96px; height: 64px; border-radius: 12px; object-fit: cover; background: var(--chip); display: block; }
+.tcard small { font-size: 11px; font-weight: 500; line-height: 1.2; color: var(--ink-2); overflow: hidden; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; }
+.tcard .who3 { position: absolute; top: 5px; left: 5px; display: flex; gap: 2px; }
+.tcard .who3 i { font-style: normal; font-family: var(--serif); font-size: 11px; width: 17px; height: 17px; border-radius: 5px; display: grid; place-items: center; }
+.tierpick { display: grid; grid-template-columns: repeat(5, 1fr); gap: 8px; }
+.tierpick button { height: 54px; border-radius: 16px; font-family: var(--serif); font-size: 26px; opacity: .38; transition: opacity .15s, transform .15s var(--ease); }
+.tierpick button[aria-pressed="true"] { opacity: 1; transform: translateY(-2px); box-shadow: 0 0 0 1.5px var(--ink); }
 
 /* sheets */
-.scrim { position: fixed; inset: 0; background: rgba(0,0,0,.45); z-index: 20; display: flex; align-items: flex-end; justify-content: center; animation: fade .2s; }
-.sheet { width: 100%; max-width: 520px; max-height: 90dvh; overflow-y: auto; background: var(--surface); border-radius: 24px 24px 0 0;
-  padding: 10px max(20px, env(safe-area-inset-right)) calc(22px + env(safe-area-inset-bottom)) max(20px, env(safe-area-inset-left)); animation: up .25s cubic-bezier(.2,.7,.3,1); display: flex; flex-direction: column; gap: 14px; }
-.grab { width: 40px; height: 5px; border-radius: 5px; background: var(--line); margin: 0 auto 4px; }
-.sheet h2 { margin: 0; font-size: 1.4rem; font-weight: 800; letter-spacing: -.02em; }
-.sheet .sub { color: var(--ink-2); margin-top: -8px; }
-.gallery { display: flex; gap: 8px; overflow-x: auto; scroll-snap-type: x mandatory; margin: 0 -20px; padding: 0 20px; scrollbar-width: none; }
-.gallery img { height: 190px; border-radius: 14px; scroll-snap-align: start; flex: none; max-width: 85%; object-fit: cover; background: var(--chip); }
-.gallery img.fp { background: #fff; object-fit: contain; width: 260px; }
-.kv { display: grid; grid-template-columns: 1fr auto; gap: 0; border-radius: 14px; overflow: hidden; background: var(--chip); }
-.kv > div { display: contents; }
-.kv dt, .kv dd { margin: 0; padding: 11px 14px; border-top: 1px solid var(--line); font-size: .93rem; }
-.kv dt { color: var(--ink-2); } .kv dd { font-weight: 600; text-align: right; }
-.kv > div:first-child dt, .kv > div:first-child dd { border-top: 0; }
-.sec { font-size: .78rem; font-weight: 700; text-transform: uppercase; letter-spacing: .08em; color: var(--ink-3); margin-bottom: -6px; }
+#sheet-root, #lb-root { position: relative; z-index: 30; }
+.scrim { position: fixed; inset: 0; background: rgba(0,0,0,.55); -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px); display: flex; align-items: flex-end; justify-content: center; animation: fade .3s ease; }
+.sheet { width: 100%; max-width: 520px; max-height: 92dvh; overflow-y: auto; overscroll-behavior: contain; background: var(--raised); border-radius: 32px 32px 0 0; box-shadow: inset 0 .5px 0 var(--line-2);
+  padding: 10px max(22px, env(safe-area-inset-right)) calc(26px + env(safe-area-inset-bottom)) max(22px, env(safe-area-inset-left)); display: flex; flex-direction: column; gap: 16px; }
+.sheet.enter { animation: up .45s var(--ease); }
+.grab { width: 36px; height: 4px; border-radius: 4px; background: var(--ink-3); opacity: .4; margin: 0 auto 2px; flex: none; }
+.sheet h2 { margin: 0; font-family: var(--serif); font-weight: 400; font-size: 34px; line-height: 1.03; letter-spacing: -.01em; outline: none; }
+.sheet .sub { color: var(--ink-3); margin-top: -10px; font-size: 13px; }
+.gallery { display: flex; gap: 8px; overflow-x: auto; scroll-snap-type: x mandatory; margin: 0 -22px; padding: 0 22px; scrollbar-width: none; flex: none; }
+.gallery::-webkit-scrollbar { display: none; }
+.gallery img { height: 210px; aspect-ratio: 4 / 3; border-radius: 18px; scroll-snap-align: start; flex: none; object-fit: cover; background: var(--chip); cursor: zoom-in; }
+.gallery img.fp { background: #fff; object-fit: contain; }
+.sec { font-size: 10.5px; font-weight: 500; text-transform: uppercase; letter-spacing: .12em; color: var(--ink-3); margin-bottom: -8px; }
+.kv { margin: 0; }
+.kv > div { display: flex; justify-content: space-between; gap: 16px; padding: 11px 0; border-bottom: .5px solid var(--line); font-size: 14px; }
+.kv dt { color: var(--ink-3); } .kv dd { margin: 0; text-align: right; font-weight: 500; font-variant-numeric: tabular-nums; }
 .flags { display: flex; gap: 6px; flex-wrap: wrap; }
-.flag { font-size: .8rem; font-weight: 700; padding: 5px 10px; border-radius: 999px; }
-.flag.bad { background: var(--red-bg); color: var(--no); } .flag.meh { background: var(--amber-bg); color: var(--amber); } .flag.good { background: var(--green-bg); color: var(--yes); }
-.note { font-size: .95rem; line-height: 1.45; color: var(--ink-2); margin: 0; }
-.row2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
-.big { display: block; text-align: center; text-decoration: none; font-weight: 700; padding: 14px; border-radius: 14px; background: var(--chip); }
-.big.dark { background: var(--ink); color: var(--bg); }
-textarea { width: 100%; min-height: 170px; border-radius: 14px; border: 1px solid var(--line); background: var(--bg); color: var(--ink); padding: 12px; font: .95rem/1.45 var(--f); }
+.row2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; } .row3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 8px; }
+.big { display: flex; align-items: center; justify-content: center; gap: 8px; height: 50px; text-decoration: none; font-weight: 500; font-size: 14px; border-radius: 16px; box-shadow: inset 0 0 0 .5px var(--line-2); color: var(--ink); transition: transform .1s, background .15s; }
+.big:active { transform: scale(.97); }
+.big .i { width: 18px; height: 18px; }
+.big.solid { background: var(--ink); color: var(--bg); box-shadow: none; }
+.big.yes { color: var(--yes); background: rgba(48,209,88,.12); box-shadow: inset 0 0 0 .5px rgba(48,209,88,.4); }
+.big.no { color: var(--no); background: rgba(255,69,58,.12); box-shadow: inset 0 0 0 .5px rgba(255,69,58,.4); }
+.big.gold { color: var(--on-gold); background: linear-gradient(135deg, var(--gold-2), var(--gold)); box-shadow: none; }
+.headrow { display: flex; gap: 12px; align-items: center; }
+.headrow .meta2 { display: flex; flex-direction: column; gap: 2px; font-size: 13px; color: var(--ink-2); }
+.headrow .meta2 b { font-size: 22px; font-weight: 600; color: var(--ink); letter-spacing: -.02em; }
+.why { border-radius: 18px; padding: 14px 16px; box-shadow: inset 0 0 0 .5px rgba(201,169,110,.45); background: linear-gradient(135deg, rgba(201,169,110,.12), rgba(201,169,110,.03)); font-size: 14px; line-height: 1.5; color: var(--ink-2); }
+.why b { display: block; font-size: 10.5px; font-weight: 500; text-transform: uppercase; letter-spacing: .12em; margin-bottom: 4px; color: var(--gold); }
+.scorebar { display: flex; flex-direction: column; gap: 9px; }
+.scorebar .r { display: grid; grid-template-columns: 1fr 90px 42px; gap: 10px; align-items: center; font-size: 13px; color: var(--ink-2); }
+.scorebar .r i { display: block; height: 3px; border-radius: 3px; background: var(--chip); overflow: hidden; }
+.scorebar .r i em { display: block; height: 100%; background: var(--ink); border-radius: 3px; }
+.scorebar .r span { text-align: right; font-weight: 500; color: var(--ink); font-variant-numeric: tabular-nums; }
+.scorebar .r.pen span { color: var(--no); }
+textarea { width: 100%; min-height: 190px; border-radius: 16px; border: 0; box-shadow: inset 0 0 0 .5px var(--line-2); background: var(--surface); color: var(--ink); padding: 14px; font: 16px/1.5 var(--sans); resize: vertical; }
+
+/* compare */
+.cmpwrap { overflow-x: auto; margin: 0 -22px; padding: 0 22px 4px; }
+table.cmp { border-collapse: separate; border-spacing: 0; min-width: 100%; font-size: 13px; }
+table.cmp th, table.cmp td { padding: 10px 12px; border-bottom: .5px solid var(--line); vertical-align: top; text-align: left; min-width: 132px; font-variant-numeric: tabular-nums; }
+table.cmp th { position: sticky; left: 0; background: var(--raised); color: var(--ink-3); font-weight: 500; min-width: 96px; z-index: 1; font-size: 11px; letter-spacing: .06em; text-transform: uppercase; }
+table.cmp td.best { color: var(--yes); font-weight: 600; } table.cmp td.worst { color: var(--no); }
+table.cmp img { width: 132px; height: 88px; object-fit: cover; border-radius: 12px; display: block; background: var(--chip); }
+table.cmp .nm { font-family: var(--serif); font-size: 17px; margin-top: 6px; line-height: 1.1; cursor: pointer; }
+.floatbar { position: fixed; left: 50%; transform: translateX(-50%); bottom: calc(84px + env(safe-area-inset-bottom)); z-index: 20; display: flex; gap: 6px; align-items: center; height: 48px; padding: 0 6px 0 18px; border-radius: 999px; font-weight: 500; font-size: 13.5px; white-space: nowrap; animation: up .3s var(--ease); box-shadow: inset 0 0 0 .5px var(--glass-edge), var(--lift); }
+.floatbar button.go { height: 36px; padding: 0 16px; border-radius: 999px; background: var(--ink); color: var(--bg); font-weight: 500; }
+.floatbar button.go:disabled { opacity: .35; }
+.floatbar button.x { width: 36px; height: 36px; border-radius: 50%; color: var(--ink-3); display: grid; place-items: center; }
+.toast { position: fixed; left: 50%; transform: translateX(-50%); bottom: calc(170px + env(safe-area-inset-bottom)); z-index: 25; display: flex; gap: 12px; align-items: center; height: 46px; padding: 0 8px 0 18px; border-radius: 999px; font-weight: 500; font-size: 13.5px; max-width: calc(100% - 32px); animation: up .3s var(--ease); box-shadow: inset 0 0 0 .5px var(--glass-edge), var(--lift); }
+.toast span { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.toast button { height: 32px; padding: 0 12px; border-radius: 999px; color: var(--gold); font-weight: 600; }
+
+/* popover */
+.pop { position: fixed; z-index: 45; width: min(310px, calc(100vw - 24px)); border-radius: 22px; padding: 16px; display: flex; flex-direction: column; gap: 12px; box-shadow: inset 0 0 0 .5px var(--glass-edge), var(--lift); animation: popin .18s var(--ease); transform-origin: top right; }
+.pop .ph { display: flex; align-items: center; gap: 12px; }
+.pop .ph b { font-family: var(--serif); font-weight: 400; font-size: 22px; }
+.pop p { margin: 0; font-size: 13px; color: var(--ink-2); line-height: 1.45; }
+.pop p strong { color: var(--ink); font-weight: 500; }
+.pop .scorebar .r { grid-template-columns: 1fr 64px 38px; font-size: 12px; }
+@keyframes popin { from { opacity: 0; transform: scale(.96); } }
+
+/* lightbox */
+.lb { position: fixed; inset: 0; z-index: 50; background: #000; display: flex; flex-direction: column; animation: fade .2s; }
+.lb .strip { flex: 1; display: flex; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; }
+.lb .strip::-webkit-scrollbar { display: none; }
+.lb .strip img { flex: none; width: 100%; height: 100%; object-fit: contain; scroll-snap-align: center; }
+.lb .strip img.fp { background: #fff; }
+.lb .bar { display: flex; justify-content: space-between; align-items: center; color: #fff; padding: calc(10px + env(safe-area-inset-top)) 18px 10px; font-size: 13px; font-weight: 500; }
+.lb .bar button { width: 40px; height: 40px; border-radius: 50%; display: grid; place-items: center; color: #fff; background: rgba(255,255,255,.1); }
 
 /* onboarding */
-.onb { position: fixed; inset: 0; z-index: 30; background: var(--bg); display: flex; flex-direction: column; justify-content: center; gap: 22px;
-  padding: calc(24px + env(safe-area-inset-top)) max(24px, env(safe-area-inset-right)) calc(24px + env(safe-area-inset-bottom)) max(24px, env(safe-area-inset-left)); max-width: 520px; margin: 0 auto; }
-.onb h1 { font-size: 2.6rem; font-weight: 800; letter-spacing: -.045em; line-height: .95; margin: 0; }
-.onb h1 span { color: var(--ink-3); }
-.onb p { color: var(--ink-2); margin: 0; font-size: 1rem; line-height: 1.45; }
-.people { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
-.person { background: var(--surface); border: 2px solid var(--line); border-radius: 18px; padding: 18px 6px 14px; display: flex; flex-direction: column; align-items: center; gap: 10px; font-weight: 700; }
-.person i { font-style: normal; width: 48px; height: 48px; border-radius: 50%; background: var(--chip); display: grid; place-items: center; font-size: 1.2rem; font-weight: 800; }
-.person[aria-pressed="true"] { border-color: var(--ink); }
+.onb { position: fixed; inset: 0; z-index: 40; background: var(--bg); display: flex; flex-direction: column; gap: 22px;
+  padding: calc(18vh + env(safe-area-inset-top)) max(28px, env(safe-area-inset-right)) calc(28px + env(safe-area-inset-bottom)) max(28px, env(safe-area-inset-left)); max-width: 520px; margin: 0 auto; animation: fade .3s; }
+.onb h1 { font-family: var(--serif); font-weight: 400; font-size: 64px; line-height: .9; letter-spacing: -.02em; margin: 0; }
+.onb h1 em { color: var(--gold); }
+.onb p { color: var(--ink-2); margin: 0; font-size: 15px; line-height: 1.5; max-width: 32ch; }
+.people { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-top: 6px; }
+.person { aspect-ratio: 1; border-radius: 20px; box-shadow: inset 0 0 0 .5px var(--line-2); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px; font-size: 13px; font-weight: 500; color: var(--ink-2); transition: box-shadow .2s, color .2s; }
+.person i { font-style: normal; width: 46px; height: 46px; border-radius: 50%; background: var(--chip); display: grid; place-items: center; font-family: var(--serif); font-size: 24px; color: var(--ink); transition: background .2s, color .2s; }
+.person[aria-pressed="true"] { box-shadow: inset 0 0 0 1px var(--ink); color: var(--ink); }
 .person[aria-pressed="true"] i { background: var(--ink); color: var(--bg); }
-.field { display: flex; flex-direction: column; gap: 6px; font-weight: 600; font-size: .9rem; }
-.field input { height: 52px; border-radius: 14px; border: 1px solid var(--line); background: var(--surface); color: var(--ink); padding: 0 16px; font: 600 1.05rem var(--f); }
-.err { color: var(--no); font-weight: 600; font-size: .9rem; min-height: 1.2em; }
-.link { text-align: center; color: var(--ink-2); font-weight: 600; font-size: .92rem; text-decoration: underline; }
+.onb form { display: flex; flex-direction: column; gap: 14px; }
+.field { display: flex; flex-direction: column; gap: 4px; font-size: 10.5px; font-weight: 500; letter-spacing: .12em; text-transform: uppercase; color: var(--ink-3); }
+.field input { height: 48px; border: 0; border-bottom: 1px solid var(--line-2); background: transparent; color: var(--ink); padding: 0; font: 400 24px var(--serif); letter-spacing: .01em; border-radius: 0; outline: none; }
+.field input:focus { border-bottom-color: var(--gold); }
+.err { color: var(--no); font-size: 13px; min-height: 1.2em; }
+.cta.full { width: 100%; height: 54px; }
+.link { text-align: center; color: var(--ink-3); font-size: 13px; text-decoration: underline; text-underline-offset: 3px; }
 
-.toast { position: fixed; left: 50%; transform: translateX(-50%); bottom: calc(150px + env(safe-area-inset-bottom)); z-index: 25; background: var(--ink); color: var(--bg); border-radius: 999px; padding: 10px 10px 10px 18px; display: flex; gap: 10px; align-items: center; font-weight: 600; font-size: .92rem; box-shadow: var(--shadow); max-width: calc(100% - 32px); }
-.toast span { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.toast button { background: var(--bg); color: var(--ink); border-radius: 999px; padding: 6px 12px; font-weight: 700; }
-
-/* ---- v2: favorites, suggested, tiers, compare, score popover ---- */
-button.score { cursor: pointer; pointer-events: auto; font: inherit; }
-.score:focus-visible { outline: 3px solid #fff; }
-.act.star { color: #f5b301; width: 54px; height: 54px; } .act.star svg { width: 24px; height: 24px; }
-.stamp.super { left: 50%; top: 40%; transform: translateX(-50%) rotate(-6deg); color: #f5b301; }
-.tag.star { background: #f5b301; color: #111; }
-.ribbon { position: absolute; left: 12px; z-index: 4; top: 58px; display: inline-flex; align-items: center; gap: 6px; font-size: .78rem; font-weight: 800; padding: 6px 11px; border-radius: 999px; color: #111; background: linear-gradient(135deg, #fde68a, #f5b301); box-shadow: 0 4px 14px rgba(245,179,1,.35); pointer-events: none; }
-.why { border-radius: 14px; padding: 11px 12px; background: linear-gradient(135deg, rgba(245,179,1,.16), rgba(18,183,106,.12)); border: 1px solid rgba(245,179,1,.35); font-size: .9rem; line-height: 1.4; }
-.why b { display: block; font-size: .72rem; text-transform: uppercase; letter-spacing: .08em; margin-bottom: 3px; color: #c58a00; }
-@media (prefers-color-scheme: dark) { .why b { color: #fcd34d; } }
-.mypick { display: inline-flex; align-items: center; gap: 6px; font-size: .8rem; font-weight: 700; padding: 5px 10px; border-radius: 999px; background: var(--chip); }
-.pop { position: fixed; z-index: 45; width: min(300px, calc(100vw - 24px)); background: var(--surface); color: var(--ink); border: 1px solid var(--line); border-radius: 18px; box-shadow: 0 18px 50px rgba(0,0,0,.35); padding: 14px; display: flex; flex-direction: column; gap: 10px; animation: pop .16s ease-out; }
-.pop h3 { margin: 0; font-size: 1rem; font-weight: 800; display: flex; align-items: center; gap: 10px; }
-.pop h3 .score { position: static; width: 40px; height: 40px; border-radius: 12px; box-shadow: none; }
-.pop h3 .score b { font-size: 1rem; } .pop h3 .score span { display: none; }
-.pop p { margin: 0; font-size: .86rem; color: var(--ink-2); line-height: 1.4; }
-.pop .scorebar .r { grid-template-columns: 1fr 70px 40px; font-size: .82rem; }
-@keyframes pop { from { transform: scale(.94); opacity: 0 } }
-.filters { display: flex; gap: 6px; overflow-x: auto; scrollbar-width: none; }
-.filters button { font-size: .82rem; font-weight: 700; padding: 7px 12px; border-radius: 999px; border: 1px solid var(--line); color: var(--ink-2); white-space: nowrap; }
-.filters button[aria-pressed="true"] { border-color: var(--ink); color: var(--ink); background: var(--chip); }
-.item { cursor: pointer; transition: transform .12s, border-color .12s; }
-.item:active { transform: scale(.99); }
-.item.sel { border-color: var(--ink); box-shadow: 0 0 0 1px var(--ink); }
-.item .sugg { font-size: .7rem; font-weight: 800; color: #111; background: linear-gradient(135deg, #fde68a, #f5b301); padding: 2px 8px; border-radius: 999px; }
-.tierchip { font-size: .72rem; font-weight: 800; width: 22px; height: 22px; border-radius: 7px; display: inline-grid; place-items: center; color: #111; }
-.t-S { background: #f5b301; } .t-A { background: #22c55e; } .t-B { background: #a3e635; } .t-C { background: #fb923c; } .t-D { background: #f87171; }
-.b.cmp[aria-pressed="true"] { background: var(--ink); color: var(--bg); }
-.b.on-star { background: #f5b301; color: #111; }
-.v.super { background: #fef3c7; color: #a16207; }
-@media (prefers-color-scheme: dark) { .v.super { background: #3a2d05; color: #fcd34d; } }
-.cmpbar { white-space: nowrap; position: fixed; left: 50%; transform: translateX(-50%); bottom: calc(78px + env(safe-area-inset-bottom)); z-index: 19; display: flex; gap: 8px; align-items: center; background: var(--ink); color: var(--bg); padding: 8px 8px 8px 16px; border-radius: 999px; box-shadow: var(--shadow); font-weight: 700; font-size: .9rem; animation: up .2s; }
-.cmpbar button { background: var(--bg); color: var(--ink); border-radius: 999px; padding: 8px 14px; font-weight: 800; }
-.cmpbar .x { background: transparent; color: var(--bg); padding: 8px 10px; }
-.cmpwrap { overflow-x: auto; margin: 0 -20px; padding: 0 20px 6px; }
-table.cmp { border-collapse: separate; border-spacing: 0; min-width: 100%; font-size: .86rem; }
-table.cmp th, table.cmp td { padding: 9px 10px; border-bottom: 1px solid var(--line); vertical-align: top; text-align: left; min-width: 128px; font-variant-numeric: tabular-nums; }
-table.cmp th { position: sticky; left: 0; background: var(--surface); color: var(--ink-2); font-weight: 600; min-width: 92px; z-index: 1; font-size: .8rem; }
-table.cmp td.best { color: var(--yes); font-weight: 800; }
-table.cmp td.worst { color: var(--no); }
-table.cmp img { width: 128px; height: 84px; object-fit: cover; border-radius: 10px; display: block; background: var(--chip); }
-table.cmp .nm { font-weight: 800; font-size: .92rem; }
-.tierhead { display: flex; justify-content: space-between; align-items: center; gap: 10px; }
-.tierrow { display: grid; grid-template-columns: 52px 1fr; border-radius: 16px; overflow: hidden; background: var(--surface); border: 1px solid var(--line); min-height: 92px; }
-.tierrow .lbl { display: grid; place-items: center; font-size: 1.7rem; font-weight: 900; color: #111; }
-.tierrow .slots { display: flex; gap: 8px; overflow-x: auto; padding: 8px; scrollbar-width: none; align-items: center; }
-.tierrow .empty-t { color: var(--ink-3); font-size: .82rem; padding: 0 6px; }
-.tcard { position: relative; flex: none; width: 92px; display: flex; flex-direction: column; gap: 4px; cursor: pointer; }
-.tcard img, .tcard .ph { width: 92px; height: 62px; border-radius: 10px; object-fit: cover; background: var(--chip); display: block; }
-.tcard small { font-size: .7rem; font-weight: 700; line-height: 1.15; overflow: hidden; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; }
-.tcard .who3 { position: absolute; top: 4px; left: 4px; display: flex; gap: 2px; }
-.tcard .who3 i { font-style: normal; font-size: .6rem; font-weight: 800; width: 16px; height: 16px; border-radius: 5px; display: grid; place-items: center; color: #111; }
-.tierpick { display: grid; grid-template-columns: repeat(5, 1fr); gap: 8px; }
-.tierpick button { height: 52px; border-radius: 14px; font-size: 1.3rem; font-weight: 900; color: #111; opacity: .55; transition: transform .1s, opacity .1s; }
-.tierpick button[aria-pressed="true"] { opacity: 1; transform: scale(1.06); box-shadow: 0 0 0 3px var(--ink); }
-.row3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 8px; }
 @keyframes up { from { transform: translateY(40px); opacity: 0 } }
 @keyframes fade { from { opacity: 0 } }
-@media (max-height: 700px) { .name { font-size: 1.35rem } .price b { font-size: 1.7rem } .act { width: 56px; height: 56px } .actions { padding: 10px 0 8px } .top { height: 50px } }
-@media (prefers-reduced-motion: reduce) { .card.fly, .card.snap, .sheet, .scrim { transition: none; animation: none } }
+@media (max-height: 720px) { .name { font-size: 26px } .priceline b { font-size: 23px } .act { width: 54px; height: 54px } .actions { padding: 10px 0 8px; gap: 14px } .top { height: 52px } .media { flex-basis: 48% } }
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }
 </style>
 </head>
 <body>
 <div class="app">
   <header class="top">
-    <div class="brand">Lease <span>swipe</span></div>
-    <div class="seg" role="group" aria-label="Bedrooms">
+    <div class="brand">Lease <em>swipe</em></div>
+    <div class="seg" id="seg" role="group" aria-label="Apartment size">
       <button data-beds="3">3 bed</button><button data-beds="2">2 bed backup</button>
     </div>
     <button class="me" id="me" aria-label="Switch person">?</button>
@@ -306,69 +335,92 @@ table.cmp .nm { font-weight: 800; font-size: .92rem; }
   <main class="page" id="v-all" hidden></main>
 
   <div class="actions" id="actions">
-    <button class="act sm" id="b-undo" aria-label="Undo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M9 14 4 9l5-5"/><path d="M4 9h10a6 6 0 0 1 0 12h-3"/></svg></button>
-    <button class="act no" id="b-no" aria-label="Pass"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
-    <button class="act star" id="b-star" aria-label="Favorite"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2.8l2.8 5.9 6.4.8-4.7 4.4 1.2 6.4L12 17.2l-5.7 3.1 1.2-6.4L2.8 9.5l6.4-.8z"/></svg></button>
-    <button class="act yes" id="b-yes" aria-label="Shortlist"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 21s-7.5-4.6-9.5-9.3C1.1 8.3 3.3 4.5 7 4.5c2.1 0 3.6 1.1 5 2.9 1.4-1.8 2.9-2.9 5-2.9 3.7 0 5.9 3.8 4.5 7.2C19.5 16.4 12 21 12 21z"/></svg></button>
-    <button class="act sm" id="b-info" aria-label="Details"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5v.5"/></svg></button>
+    <button class="act sm" id="b-undo" aria-label="Undo"></button>
+    <button class="act no" id="b-no" aria-label="Pass"></button>
+    <button class="act star" id="b-star" aria-label="Favorite"></button>
+    <button class="act yes" id="b-yes" aria-label="Like"></button>
+    <button class="act sm" id="b-info" aria-label="Details"></button>
   </div>
 
-  <nav class="tabs">
-    <a href="#swipe" data-v="swipe"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><rect x="5" y="3" width="14" height="18" rx="3"/></svg>Swipe</a>
-    <a href="#matches" data-v="matches"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M12 20s-7-4.3-8.8-8.7C2 8 4 4.8 7.2 4.8c1.9 0 3.3 1 4.8 2.7 1.5-1.7 2.9-2.7 4.8-2.7C20 4.8 22 8 20.8 11.3 19 15.7 12 20 12 20z"/></svg><span>Matches<span class="badge" id="mcount" hidden></span></span></a>
-    <a href="#tiers" data-v="tiers"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="3" y="4" width="4" height="4" rx="1"/><rect x="3" y="10" width="4" height="4" rx="1"/><rect x="3" y="16" width="4" height="4" rx="1"/><path d="M10 6h11M10 12h8M10 18h5"/></svg>Tiers</a>
-    <a href="#all" data-v="all"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h16"/></svg>All</a>
+  <nav class="tabs glass" aria-label="Sections">
+    <a href="#swipe" data-v="swipe" data-ic="cards">Swipe</a>
+    <a href="#matches" data-v="matches" data-ic="heart">Matches</a>
+    <a href="#tiers" data-v="tiers" data-ic="tiers">Tiers</a>
+    <a href="#all" data-v="all" data-ic="list">All</a>
   </nav>
 </div>
 
 <div class="onb" id="onb" hidden>
-  <h1>Lease<br><span>swipe.</span></h1>
-  <p>NYC apartments for January. Swipe right on places you'd tour. Anything two of you like becomes a match.</p>
+  <h1>Lease<br><em>swipe.</em></h1>
+  <p>New York apartments for January. Swipe right on places you'd tour. Anything two of you love becomes a match.</p>
   <div class="people">
-    <button class="person" data-name="Stephen"><i>S</i>Stephen</button>
-    <button class="person" data-name="Jared"><i>J</i>Jared</button>
-    <button class="person" data-name="Leo"><i>L</i>Leo</button>
+    <button class="person" type="button" data-name="Stephen"><i>S</i>Stephen</button>
+    <button class="person" type="button" data-name="Jared"><i>J</i>Jared</button>
+    <button class="person" type="button" data-name="Leo"><i>L</i>Leo</button>
   </div>
-  <label class="field">Group code
-    <input id="code" type="text" autocomplete="off" autocapitalize="none" spellcheck="false" placeholder="From Stephen's text">
-  </label>
-  <div class="err" id="err"></div>
-  <button class="pill-btn" id="go">Start swiping</button>
-  <button class="link" id="peek">Just look around</button>
+  <form id="onbform" autocomplete="off">
+    <label class="field">Group code
+      <input id="code" type="text" inputmode="text" enterkeyhint="go" autocapitalize="none" autocorrect="off" spellcheck="false" placeholder="from Stephen's text">
+    </label>
+    <div class="err" id="err" role="alert"></div>
+    <button class="cta full" id="go" type="submit">Start swiping</button>
+  </form>
+  <button class="link" id="peek" type="button">Just look around</button>
 </div>
 
-<div class="cmpbar" id="cmpbar" hidden><span id="cmpt"></span><button id="cmpgo">Compare</button><button class="x" id="cmpx" aria-label="Clear compare">✕</button></div>
-<div class="toast" id="toast" hidden><span id="toast-t"></span><button id="toast-u">Undo</button></div>
+<div class="floatbar glass" id="cmpbar" hidden><span id="cmpt"></span><button class="go" id="cmpgo">Compare</button><button class="x" id="cmpx" aria-label="Clear compare"></button></div>
+<div class="toast glass" id="toast" role="status" aria-live="polite" hidden><span id="toast-t"></span><button id="toast-u">Undo</button></div>
 <div id="sheet-root"></div>
+<div id="lb-root"></div>
 
 <script>
 (() => {
 const SB = "https://dmhbpvezszoozgvwniiw.supabase.co", KEY = "sb_publishable_zUZyT5za7n_osglx0-FhlQ_OYYc_U92";
 const H = { apikey: KEY, Authorization: "Bearer " + KEY, "Content-Type": "application/json" };
-const LINES = { "7":["#b933ad","#fff"],N:["#fccc0a","#111"],Q:["#fccc0a","#111"],R:["#fccc0a","#111"],W:["#fccc0a","#111"],M:["#ff6319","#fff"],F:["#ff6319","#fff"],B:["#ff6319","#fff"],D:["#ff6319","#fff"],E:["#0039a6","#fff"],A:["#0039a6","#fff"],C:["#0039a6","#fff"],G:["#6cbe45","#fff"],L:["#a7a9ac","#111"],"4":["#00933c","#fff"],"5":["#00933c","#fff"],"6":["#00933c","#fff"],"1":["#ee352e","#fff"],"2":["#ee352e","#fff"],"3":["#ee352e","#fff"] };
+const LINES = { "7":["#b933ad","#fff"],N:["#fccc0a","#111"],Q:["#fccc0a","#111"],R:["#fccc0a","#111"],W:["#fccc0a","#111"],M:["#ff6319","#fff"],F:["#ff6319","#fff"],B:["#ff6319","#fff"],D:["#ff6319","#fff"],E:["#0039a6","#fff"],A:["#0039a6","#fff"],C:["#0039a6","#fff"],G:["#6cbe45","#fff"],L:["#a7a9ac","#111"],J:["#996633","#fff"],Z:["#996633","#fff"],"4":["#00933c","#fff"],"5":["#00933c","#fff"],"6":["#00933c","#fff"],"1":["#ee352e","#fff"],"2":["#ee352e","#fff"],"3":["#ee352e","#fff"] };
 const STAGES = ["To contact","Messaged","Tour booked","Toured","Applied"];
+const TIERS = ["S","A","B","C","D"], TIERVAL = { S: 5, A: 4, B: 3, C: 2, D: 1 };
+const ICONS = {
+  x: '<path d="M6 6l12 12M18 6 6 18" stroke-width="2.2"/>',
+  heart: '<path d="M12 20s-7-4.4-8.8-8.8C2 8 4.1 4.8 7.3 4.8c1.9 0 3.3 1 4.7 2.7 1.4-1.7 2.8-2.7 4.7-2.7 3.2 0 5.3 3.2 4.1 6.4C19 15.6 12 20 12 20z"/>',
+  heartf: '<path fill="currentColor" stroke="none" d="M12 20s-7-4.4-8.8-8.8C2 8 4.1 4.8 7.3 4.8c1.9 0 3.3 1 4.7 2.7 1.4-1.7 2.8-2.7 4.7-2.7 3.2 0 5.3 3.2 4.1 6.4C19 15.6 12 20 12 20z"/>',
+  star: '<path d="M12 3.2l2.6 5.5 6 .7-4.4 4.1 1.1 6L12 16.6l-5.3 2.9 1.1-6-4.4-4.1 6-.7z"/>',
+  starf: '<path fill="currentColor" stroke="none" d="M12 3.2l2.6 5.5 6 .7-4.4 4.1 1.1 6L12 16.6l-5.3 2.9 1.1-6-4.4-4.1 6-.7z"/>',
+  undo: '<path d="M9 14 4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/>',
+  info: '<circle cx="12" cy="12" r="9"/><path d="M12 11v5.5M12 7.8v.2"/>',
+  cards: '<rect x="6" y="3.5" width="12" height="17" rx="3"/><path d="M3.5 7v10M20.5 7v10"/>',
+  tiers: '<rect x="3.5" y="4" width="4" height="4" rx="1"/><rect x="3.5" y="10" width="4" height="4" rx="1"/><rect x="3.5" y="16" width="4" height="4" rx="1"/><path d="M10.5 6h10M10.5 12h7M10.5 18h4"/>',
+  list: '<path d="M4 6.5h16M4 12h16M4 17.5h16"/>',
+  plus: '<path d="M12 5v14M5 12h14"/>', check: '<path d="M5 12.5l4.5 4.5L19 7.5"/>',
+  arrow: '<path d="M5 12h14M13 6l6 6-6 6"/>', ext: '<path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/>',
+  msg: '<path d="M4 5h16v11H8l-4 4z"/>', chevl: '<path d="M15 5l-7 7 7 7"/>', chevr: '<path d="M9 5l7 7-7 7"/>', spark: '<path d="M12 3v4M12 17v4M3 12h4M17 12h4M6 6l2.5 2.5M15.5 15.5 18 18M6 18l2.5-2.5M15.5 8.5 18 6"/>'
+};
+const ic = (n) => { const s = document.createElementNS("http://www.w3.org/2000/svg", "svg"); s.setAttribute("viewBox", "0 0 24 24"); s.setAttribute("class", "i"); s.setAttribute("fill", "none"); s.setAttribute("stroke", "currentColor"); s.setAttribute("stroke-width", "1.8"); s.setAttribute("stroke-linecap", "round"); s.setAttribute("stroke-linejoin", "round"); s.setAttribute("aria-hidden", "true"); s.innerHTML = ICONS[n] || ""; return s; };
 const ls = { get(k, d) { try { const v = localStorage.getItem("ls_" + k); return v == null ? d : JSON.parse(v); } catch { return d; } }, set(k, v) { try { localStorage.setItem("ls_" + k, JSON.stringify(v)); } catch {} } };
-const S = { L: {}, votes: [], status: {}, me: ls.get("me", null), code: ls.get("code", null), beds: ls.get("beds", "3") === "2" ? "2" : "3", sort: "value", view: "swipe", hist: [], loaded: false, err: "", tiers: [], filter: "all", cmp: [], tierMode: "mine" };
-const TIERS = ["S", "A", "B", "C", "D"], TIERVAL = { S: 5, A: 4, B: 3, C: 2, D: 1 };
-const isYes = (p) => p === "yes" || p === "super";
+const S = { L: {}, votes: [], status: {}, tiers: [], me: ls.get("me", null), code: ls.get("code", null), beds: ls.get("beds", "3") === "2" ? "2" : "3",
+  sort: "value", filter: "all", view: "swipe", hist: { "2": [], "3": [] }, cmp: [], tierMode: "mine", loaded: false, err: "", dragging: false, ver: 0 };
 const $ = (id) => document.getElementById(id);
 const el = (t, c, txt) => { const e = document.createElement(t); if (c) e.className = c; if (txt != null) e.textContent = txt; return e; };
 const money = (n) => typeof n === "number" ? "$" + Math.round(n).toLocaleString("en-US") : "—";
 const safeUrl = (u) => typeof u === "string" && u.startsWith("https://") ? u : null;
 const safePh = (p) => typeof p === "string" && /^p\/[\w.-]+\/\d+\.(webp|jpg|jpeg|png)$/.test(p);
 function bullet(x) { const b = el("span", "bullet", x); const c = LINES[String(x).toUpperCase()] || ["#666", "#fff"]; b.style.background = c[0]; b.style.color = c[1]; return b; }
+const vibe = (ms) => { try { navigator.vibrate && navigator.vibrate(ms); } catch {} };
+document.addEventListener("touchstart", () => {}, { passive: true });
 
-// ---- maths ----
+// ---------- maths ----------
 const ways = (l) => l.beds >= 3 ? 3 : 2;
 const share = (l) => (l.price || 0) / ways(l);
-const budget = (l) => l.beds >= 3 ? 8000 : 5500;   // hard ceiling shown in the app
-const target = (l) => l.beds >= 3 ? 7700 : 5500;   // what the group actually wants to spend
+const budget = (l) => l.beds >= 3 ? 8000 : 5500;   // hard ceiling
+const target = (l) => l.beds >= 3 ? 7700 : 5500;   // what the group wants to spend
 const moveIn = (l) => (l.price || 0) * 2 + 20 * ways(l);
 function commutes(l) {
-  const c = [{ k: "S", who: "Stephen", v: Math.max(l.commute_work_min ?? 0, l.commute_studio_min ?? 0) || null }, { k: "J", who: "Jared", v: l.commute_jared_min ?? null }];
+  const sv = Math.max(l.commute_work_min ?? 0, l.commute_studio_min ?? 0) || null;
+  const c = [{ k: "S", who: "Stephen", v: sv }, { k: "J", who: "Jared", v: l.commute_jared_min ?? null }];
   if (l.beds >= 3) c.push({ k: "L", who: "Leo", v: l.commute_leo_min ?? null });
   return c.sort((a, b) => (b.who === S.me) - (a.who === S.me));
 }
+const worst = (l) => { const v = commutes(l).map(c => c.v).filter(x => x != null); return v.length ? Math.max(...v) : null; };
 function sqft(l) {
   if (typeof l.sqft === "number") return l.sqft;
   const m = [l.name, l.catch, ...(l.perks || [])].join(" ").match(/(\d{1},?\d{3}|\d{3})\s*sq ?ft/i);
@@ -380,7 +432,6 @@ function splitOf(l) {
   if (l.beds >= 3) { const j = Math.min(3000, Math.round(p * 0.38 / 25) * 25); const r = Math.round((p - j) / 2); return [["Jared", j], ["Stephen", r], ["Leo", p - j - r]]; }
   const j = Math.min(3000, Math.round(p * 0.545 / 25) * 25); return [["Jared", j], ["Stephen", p - j]];
 }
-const worst = (l) => Math.max(0, ...commutes(l).map(c => c.v || 0));
 const tone = (v) => v == null ? "" : v <= 25 ? "" : v <= 30 ? "meh" : "bad";
 const wd = (l) => { const s = String(l.wd || "").toLowerCase(); if (s.startsWith("in-unit") && !s.includes("confirm")) return "ok"; if (s.startsWith("in-unit") || s.includes("likely") || !s || s.includes("unconfirmed")) return "meh"; return "bad"; };
 function flags(l) {
@@ -403,30 +454,19 @@ function flags(l) {
   return f.sort((a, b) => ({ bad: 0, meh: 1, good: 2 }[a[1]] - { bad: 0, meh: 1, good: 2 }[b[1]]));
 }
 
-// ---- data ----
-const picksOf = (who) => { const m = {}; S.votes.forEach(v => { if (v.voter === who) m[v.listing_id] = v.pick; }); return m; };
-const myPicks = () => picksOf(S.me);
-const yesBy = (id) => [...new Set(S.votes.filter(v => v.listing_id === id && isYes(v.pick)).map(v => v.voter))];
-const superBy = (id) => [...new Set(S.votes.filter(v => v.listing_id === id && v.pick === "super").map(v => v.voter))];
-const tierOf = (who, id) => (S.tiers.find(t => t.voter === who && t.listing_id === id) || {}).tier || null;
-function groupTier(id) {
-  const ts = S.tiers.filter(t => t.listing_id === id); if (!ts.length) return null;
-  const avg = ts.reduce((s, t) => s + TIERVAL[t.tier], 0) / ts.length;
-  return { tier: TIERS[5 - Math.round(avg)], n: ts.length, avg };
-}
-const live = () => Object.values(S.L).filter(l => l.status !== "gone");
-const section = () => (S.me === "Leo" ? "3" : S.beds);
-const bedOk = (l) => section() === "3" ? l.beds >= 3 : l.beds === 2;
-// Bang-for-buck score out of 100. Points: price per person 30, worst commute 25, space per person 20,
-// bathrooms 10, walk to train 5, washer/dryer 5, extras 5; minus penalties for real problems.
+// ---------- value score (cached per data version) ----------
+// Points: price per person 30, worst commute 25, space per person 20, bathrooms 10, walk 5, W/D 5, extras 5; minus penalties.
 const clamp01 = (x) => Math.max(0, Math.min(1, x));
+const scoreCache = new Map(); let scoreVer = -1;
 function valueScore(l) {
+  if (scoreVer !== S.ver) { scoreCache.clear(); sugCache = null; scoreVer = S.ver; }
+  if (scoreCache.has(l.id)) return scoreCache.get(l.id);
   const n = ways(l), parts = [];
   const sh = share(l), hi = n === 3 ? 2650 : 2900, lo = n === 3 ? 1350 : 1900;
   parts.push(["Price per person", Math.round(30 * clamp01((hi - sh) / (hi - lo))), 30]);
-  const w = worst(l); parts.push(["Worst commute", Math.round(25 * clamp01((35 - w) / (35 - 20))), 25]);
+  const w = worst(l); parts.push(["Worst commute", w == null ? 12 : Math.round(25 * clamp01((35 - w) / (35 - 20))), 25]);
   const sf = sqft(l); parts.push(["Space per person", sf ? Math.round(20 * clamp01((sf / n - 250) / (550 - 250))) : 11, 20]);
-  const b = l.baths; parts.push(["Bathrooms", b == null ? 5 : Math.round(10 * clamp01((b - 1) / (n === 3 ? 1 : 1))), 10]);
+  const b = l.baths; parts.push(["Bathrooms", b == null ? 5 : Math.round(10 * clamp01(b - 1)), 10]);
   const wk = l.walk_min; parts.push(["Walk to train", wk == null ? 2 : Math.round(5 * clamp01((10 - wk) / 7)), 5]);
   const wdv = wd(l); parts.push(["Washer/dryer", wdv === "ok" ? 5 : wdv === "meh" ? 2 : 0, 5]);
   const txt = [l.fees, l.concession, l.catch, ...(l.perks || [])].join(" ").toLowerCase();
@@ -437,21 +477,23 @@ function valueScore(l) {
   if (/convertible|flex|basement/.test(txt + " " + String(l.name).toLowerCase())) pen += 10;
   if (/income-restricted|income limits|lottery/.test(txt)) pen += 20;
   if (pen) parts.push(["Penalties", -pen, 0]);
-  const score = Math.max(0, Math.min(100, parts.reduce((s, p) => s + p[1], 0)));
-  return { score, parts };
+  const r = { score: Math.max(0, Math.min(100, parts.reduce((s, p) => s + p[1], 0))), parts };
+  scoreCache.set(l.id, r); return r;
 }
 const scoreTone = (s) => s >= 75 ? "s-great" : s >= 62 ? "s-good" : s >= 48 ? "s-ok" : "s-low";
+const verdict = (s) => s >= 75 ? "Great deal" : s >= 62 ? "Good value" : s >= 48 ? "Fair value" : "Weak value";
 function scoreBadge(l, cls) {
-  const { score } = valueScore(l); const b = el("button", "score " + scoreTone(score) + (cls ? " " + cls : ""));
-  b.append(el("b", null, String(score)), el("span", null, "value")); b.setAttribute("aria-label", "Value score " + score + " out of 100. Tap to see why.");
+  const { score } = valueScore(l);
+  const b = el("button", "score " + scoreTone(score) + (cls ? " " + cls : "")); b.style.setProperty("--p", score);
+  const inner = el("span", "in"); inner.append(el("b", null, String(score))); b.append(inner);
+  b.setAttribute("aria-label", "Value score " + score + " of 100, " + verdict(score) + ". Tap for why.");
   b.onclick = (e) => { e.stopPropagation(); openScorePop(l, b); };
   return b;
 }
-// Plain-English strengths/weaknesses, used for the score popover and the Suggested reason.
 function reasons(l) {
   const n = ways(l), good = [], bad = [], sf = sqft(l), w = worst(l);
   if (share(l) <= (n === 3 ? 1700 : 2300)) good.push(money(share(l)) + " each"); else if (share(l) >= (n === 3 ? 2400 : 2750)) bad.push(money(share(l)) + " each is steep");
-  if (w && w <= 24) good.push("everyone's commute is under " + (w + 1) + " min"); else if (w >= 31) bad.push("someone commutes " + w + " min");
+  if (w != null && w <= 24) good.push("everyone's commute under " + (w + 1) + " min"); else if (w != null && w >= 31) bad.push("someone commutes " + w + " min");
   if (sf && sf / n >= 430) good.push(Math.round(sf / n) + " sq ft each"); else if (sf && sf / n < 330) bad.push("only " + Math.round(sf / n) + " sq ft each");
   if (l.baths != null && l.baths >= 2) good.push(l.baths + " baths"); else if (l.baths != null && l.baths < 2 && n === 3) bad.push("1 bath for 3");
   if ((l.walk_min ?? 99) <= 3) good.push(l.walk_min + " min to the train"); else if ((l.walk_min ?? 0) >= 9) bad.push(l.walk_min + " min walk to the train");
@@ -465,124 +507,146 @@ function reasons(l) {
   if (!sf) bad.push("size not listed");
   return { good, bad };
 }
-const sentence = (arr) => arr.length <= 1 ? (arr[0] || "") : arr.slice(0, -1).join(", ") + " and " + arr[arr.length - 1];
-function openScorePop(l, anchor) {
-  closePop();
-  const vs = valueScore(l), rs = reasons(l);
-  const p = el("div", "pop"); p.id = "pop"; p.setAttribute("role", "dialog");
-  const h = el("h3"); const sb = el("div", "score " + scoreTone(vs.score)); sb.append(el("b", null, String(vs.score))); h.append(sb, document.createTextNode(vs.score >= 75 ? "Great deal" : vs.score >= 62 ? "Good value" : vs.score >= 48 ? "Okay value" : "Weak value")); p.append(h);
-  if (rs.good.length) p.append(el("p", null, "Wins: " + sentence(rs.good.slice(0, 4)) + "."));
-  if (rs.bad.length) p.append(el("p", null, "Costs it points: " + sentence(rs.bad.slice(0, 3)) + "."));
-  const bars = el("div", "scorebar");
-  vs.parts.forEach(([name, pts, max]) => { const r = el("div", "r" + (pts < 0 ? " pen" : "")); const bar = el("i"); const fill = el("em"); fill.style.width = (max ? Math.max(0, pts) / max * 100 : 0) + "%"; bar.append(fill); r.append(el("div", null, name), bar, el("span", null, pts < 0 ? String(pts) : pts + "/" + max)); bars.append(r); });
-  p.append(bars);
-  document.body.append(p);
-  const r = anchor.getBoundingClientRect(), pw = p.offsetWidth, ph = p.offsetHeight;
-  let left = Math.min(window.innerWidth - pw - 12, Math.max(12, r.right - pw)), top = r.bottom + 8;
-  if (top + ph > window.innerHeight - 12) top = Math.max(12, r.top - ph - 8);
-  p.style.left = left + "px"; p.style.top = top + "px";
-  setTimeout(() => document.addEventListener("pointerdown", popAway, { once: true }), 0);
-}
-function popAway(e) { const p = $("pop"); if (p && p.contains(e.target)) { document.addEventListener("pointerdown", popAway, { once: true }); return; } closePop(); }
-function closePop() { const p = $("pop"); if (p) p.remove(); }
-// Suggested = top value picks in this section (score 60+, max 6), with a reason built from their strengths.
+const sentence = (a) => a.length <= 1 ? (a[0] || "") : a.slice(0, -1).join(", ") + " and " + a[a.length - 1];
+let sugCache = null;
 function suggestedIds() {
-  return new Set(live().filter(bedOk).map(l => [l.id, valueScore(l).score]).filter(x => x[1] >= 60).sort((a, b) => b[1] - a[1]).slice(0, 6).map(x => x[0]));
+  if (scoreVer !== S.ver) { scoreCache.clear(); sugCache = null; scoreVer = S.ver; }
+  if (sugCache && sugCache.sec === section()) return sugCache.ids;
+  const ids = new Set(live().filter(bedOk).map(l => [l.id, valueScore(l).score]).filter(x => x[1] >= 60).sort((a, b) => b[1] - a[1]).slice(0, 6).map(x => x[0]));
+  sugCache = { sec: section(), ids }; return ids;
 }
 function whyText(l) {
-  const rs = reasons(l), ppl = yesBy(l.id), parts = [];
-  if (rs.good.length) parts.push(sentence(rs.good.slice(0, 3)));
-  let s = parts.join("") || "Strong all-round value";
+  const rs = reasons(l), ppl = yesBy(l.id);
+  let s = rs.good.length ? sentence(rs.good.slice(0, 3)) : "strong all-round value";
   s = s.charAt(0).toUpperCase() + s.slice(1) + ".";
   if (ppl.length) s += " " + ppl.join(" & ") + " liked it.";
   if (rs.bad.length) s += " Watch: " + rs.bad[0] + ".";
   return s;
 }
-// Biggest known size first; listings without a stated size follow in research order.
-function bySize(a, b) {
-  const sa = sqft(a), sb = sqft(b);
-  if (sa && sb) return sb - sa;
-  if (sa) return -1; if (sb) return 1;
-  return (a.ord ?? 999) - (b.ord ?? 999);
-}
-function deck() {
-  const mine = myPicks();
-  return live().filter(l => !mine[l.id] && bedOk(l))
-    .sort((a, b) => (yesBy(b.id).length > 0) - (yesBy(a.id).length > 0) || bySize(a, b));
-}
-const matches = () => live().filter(l => bedOk(l) && yesBy(l.id).length >= 2).sort((a, b) => share(a) - share(b) || worst(a) - worst(b));
+
+// ---------- data ----------
+const isYes = (p) => p === "yes" || p === "super";
+const picksOf = (who) => { const m = {}; S.votes.forEach(v => { if (v.voter === who) m[v.listing_id] = v.pick; }); return m; };
+const myPicks = () => picksOf(S.me);
+const yesBy = (id) => [...new Set(S.votes.filter(v => v.listing_id === id && isYes(v.pick)).map(v => v.voter))];
+const superBy = (id) => [...new Set(S.votes.filter(v => v.listing_id === id && v.pick === "super").map(v => v.voter))];
+const tierOf = (who, id) => (S.tiers.find(t => t.voter === who && t.listing_id === id) || {}).tier || null;
+function groupTier(id) { const ts = S.tiers.filter(t => t.listing_id === id); if (!ts.length) return null; const avg = ts.reduce((s, t) => s + TIERVAL[t.tier], 0) / ts.length; return { tier: TIERS[5 - Math.round(avg)], n: ts.length }; }
+const live = () => Object.values(S.L).filter(l => l.status !== "gone");
+const section = () => (S.me === "Leo" ? "3" : S.beds);
+const bedOk = (l) => section() === "3" ? l.beds >= 3 : l.beds === 2;
+function bySize(a, b) { const sa = sqft(a), sb = sqft(b); if (sa && sb) return sb - sa; if (sa) return -1; if (sb) return 1; return (a.ord ?? 999) - (b.ord ?? 999); }
+function deck() { const mine = myPicks(); return live().filter(l => !mine[l.id] && bedOk(l)).sort((a, b) => (yesBy(b.id).length > 0) - (yesBy(a.id).length > 0) || bySize(a, b)); }
+const matches = () => live().filter(l => bedOk(l) && yesBy(l.id).length >= 2).sort((a, b) => ((groupTier(b.id) || {}).tier ? 1 : 0) - ((groupTier(a.id) || {}).tier ? 1 : 0) || valueScore(b).score - valueScore(a).score);
 
 async function api(path, opts) {
   const r = await fetch(SB + "/rest/v1/" + path, { headers: H, ...opts });
   if (!r.ok) { const t = await r.text(); const e = new Error(t); e.status = r.status; throw e; }
   const t = await r.text(); return t ? JSON.parse(t) : null;
 }
+let wseq = 0, pending = 0, lastSig = "";
+const sig = (V, St, T) => JSON.stringify([V, St, T]);
+function applySync(V, St, T) { S.votes = V; S.tiers = T; S.status = {}; St.forEach(r => S.status[r.listing_id] = r.stage); S.ver++; }
 async function loadAll() {
+  const seq = wseq;
   try {
     const [L, V, St, T] = await Promise.all([api("lease_listings?select=id,data,ord,status"), api("lease_votes?select=voter,listing_id,pick"), api("lease_status?select=listing_id,stage"), api("lease_tiers?select=voter,listing_id,tier")]);
     const m = {}; L.forEach(r => { m[r.id] = { ...r.data, id: r.id, ord: r.ord, status: r.status }; }); S.L = m;
-    if (!pendingWrites) { S.votes = V; S.tiers = T; }
-    S.status = {}; St.forEach(r => S.status[r.listing_id] = r.stage);
+    if (seq === wseq && !pending) { applySync(V, St, T); lastSig = sig(V, St, T); } else S.ver++;
     S.loaded = true; S.err = "";
   } catch (e) { S.err = "Couldn't reach the listings. Check your connection."; S.loaded = true; }
-  render(false);
+  render(true);
 }
 async function refresh() {
-  if (pendingWrites) return;
+  if (pending || !S.loaded) return; const seq = wseq;
   try {
     const [V, St, T] = await Promise.all([api("lease_votes?select=voter,listing_id,pick"), api("lease_status?select=listing_id,stage"), api("lease_tiers?select=voter,listing_id,tier")]);
-    if (pendingWrites) return;
-    if ($("pop") || $("sheet-root").firstChild) { S.votes = V; S.tiers = T; return; }
-    S.votes = V; S.tiers = T; S.status = {}; St.forEach(r => S.status[r.listing_id] = r.stage); render(false);
+    if (seq !== wseq || pending) return;
+    const s = sig(V, St, T); if (s === lastSig) return; lastSig = s;
+    applySync(V, St, T);
+    if (S.dragging || $("pop") || $("sheet-root").firstChild || $("lb-root").firstChild) return;
+    render(false);
   } catch {}
 }
-let pendingWrites = 0;
-async function rpc(fn, body) { pendingWrites++; try { return await api("rpc/" + fn, { method: "POST", body: JSON.stringify(body) }); } finally { pendingWrites--; } }
-
-function setLocalVote(id, pick) {
-  S.votes = S.votes.filter(v => !(v.voter === S.me && v.listing_id === id));
-  if (pick) S.votes.push({ voter: S.me, listing_id: id, pick });
+const chains = {};
+function rpc(fn, body, key) {
+  wseq++; pending++;
+  const run = () => api("rpc/" + fn, { method: "POST", body: JSON.stringify(body) });
+  const p = (chains[key] || Promise.resolve()).catch(() => {}).then(run);
+  chains[key] = p;
+  return p.finally(() => { pending--; wseq++; });
 }
+function badCode(e) { return e && (e.status === 400 || e.status === 403 || /bad code/.test(e.message || "")); }
+function onWriteError(e) {
+  if (badCode(e)) { S.code = null; ls.set("code", null); toast("That group code stopped working. Enter it again.", true); openOnb(); }
+  else toast("Didn't save. Check your connection.", true);
+}
+
+function setLocalVote(id, pick) { S.votes = S.votes.filter(v => !(v.voter === S.me && v.listing_id === id)); if (pick) S.votes.push({ voter: S.me, listing_id: id, pick }); S.ver++; }
 async function vote(id, pick, quiet) {
   if (!S.me || !S.code) { openOnb(); return; }
-  const prev = myPicks()[id] || null;
-  S.hist.push([id, prev]); setLocalVote(id, pick); render(false);
-  if (!quiet && pick) toast((pick === "super" ? "⭐ Favorited " : pick === "yes" ? "Liked " : "Passed ") + (S.L[id]?.name || ""));
-  try { await rpc("lease_vote", { p_code: S.code, p_voter: S.me, p_listing: id, p_pick: pick }); }
-  catch (e) { setLocalVote(id, prev); S.hist.pop(); render(true); toast(e.status === 400 || /bad code/.test(e.message) ? "Group code is wrong. Tap your initial to fix it." : "Didn't save. Check your connection.", true); }
+  const prev = myPicks()[id] || null, h = S.hist[section()];
+  const entry = { id, prev, n: Math.random() }; h.push(entry); if (h.length > 30) h.shift();
+  setLocalVote(id, pick); render(false);
+  if (!quiet && pick) toast((pick === "super" ? "Favorited " : pick === "yes" ? "Liked " : "Passed ") + (S.L[id]?.name || ""));
+  try { await rpc("lease_vote", { p_code: S.code, p_voter: S.me, p_listing: id, p_pick: pick }, id); }
+  catch (e) { setLocalVote(id, prev); const i = h.indexOf(entry); if (i >= 0) h.splice(i, 1); render(true); onWriteError(e); }
 }
 function undo() {
-  const last = S.hist.pop(); if (!last) return; hideToast();
-  const [id, prev] = last; const cur = myPicks()[id] || null;
-  setLocalVote(id, prev); render(true);
-  rpc("lease_vote", { p_code: S.code, p_voter: S.me, p_listing: id, p_pick: prev }).catch(() => { setLocalVote(id, cur); render(true); });
+  const h = S.hist[section()]; const last = h.pop(); if (!last) return; hideToast();
+  const cur = myPicks()[last.id] || null; setLocalVote(last.id, last.prev); render(true);
+  rpc("lease_vote", { p_code: S.code, p_voter: S.me, p_listing: last.id, p_pick: last.prev }, last.id).catch(e => { setLocalVote(last.id, cur); render(true); onWriteError(e); });
 }
 async function setTier(id, tier) {
   if (!S.me || !S.code) { openOnb(); return; }
   const prev = tierOf(S.me, id);
-  S.tiers = S.tiers.filter(t => !(t.voter === S.me && t.listing_id === id)); if (tier) S.tiers.push({ voter: S.me, listing_id: id, tier });
-  render(false);
-  try { await rpc("lease_set_tier", { p_code: S.code, p_voter: S.me, p_listing: id, p_tier: tier }); }
-  catch { S.tiers = S.tiers.filter(t => !(t.voter === S.me && t.listing_id === id)); if (prev) S.tiers.push({ voter: S.me, listing_id: id, tier: prev }); render(false); toast("Didn't save.", true); }
-}
-function toggleCmp(id) {
-  const i = S.cmp.indexOf(id);
-  if (i >= 0) S.cmp.splice(i, 1); else { if (S.cmp.length >= 3) S.cmp.shift(); S.cmp.push(id); }
-  render(false);
+  const put = (t) => { S.tiers = S.tiers.filter(x => !(x.voter === S.me && x.listing_id === id)); if (t) S.tiers.push({ voter: S.me, listing_id: id, tier: t }); S.ver++; };
+  put(tier); render(false);
+  try { await rpc("lease_set_tier", { p_code: S.code, p_voter: S.me, p_listing: id, p_tier: tier }, "t" + id); } catch (e) { put(prev); render(false); onWriteError(e); }
 }
 async function setStage(id, stage) {
   if (!S.code) { openOnb(); return; }
   const prev = S.status[id]; S.status[id] = stage; render(false);
-  try { await rpc("lease_set_stage", { p_code: S.code, p_listing: id, p_stage: stage }); } catch { S.status[id] = prev; render(false); toast("Didn't save.", true); }
+  try { await rpc("lease_set_stage", { p_code: S.code, p_listing: id, p_stage: stage }, "s" + id); } catch (e) { S.status[id] = prev; render(false); onWriteError(e); }
 }
+function toggleCmp(id) { const i = S.cmp.indexOf(id); if (i >= 0) S.cmp.splice(i, 1); else { if (S.cmp.length >= 3) S.cmp.shift(); S.cmp.push(id); } render(false); }
 
-// ---- toast ----
+// ---------- toast ----------
 let tt;
-function toast(t, noUndo) { $("toast-t").textContent = t; $("toast-u").hidden = !!noUndo; $("toast").hidden = false; clearTimeout(tt); tt = setTimeout(hideToast, 4500); }
+function toast(t, noUndo) { $("toast-t").textContent = t; $("toast-u").hidden = !!noUndo || S.view !== "swipe"; $("toast").hidden = false; clearTimeout(tt); tt = setTimeout(hideToast, 4000); }
 function hideToast() { $("toast").hidden = true; }
 $("toast-u").onclick = undo;
 
-// ---- card ----
+// ---------- score popover ----------
+let popAbort = null;
+function closePop() { const p = $("pop"); if (p) p.remove(); if (popAbort) { popAbort.abort(); popAbort = null; } }
+function openScorePop(l, anchor) {
+  closePop();
+  const vs = valueScore(l), rs = reasons(l);
+  const p = el("div", "pop glass"); p.id = "pop"; p.setAttribute("role", "dialog"); p.setAttribute("aria-label", "Why this score");
+  const ph = el("div", "ph"); const sb = scoreBadge(l, "inline"); sb.onclick = null; sb.tabIndex = -1; ph.append(sb, el("b", null, verdict(vs.score))); p.append(ph);
+  if (rs.good.length) { const q = el("p"); q.append(el("strong", null, "Wins  "), document.createTextNode(sentence(rs.good.slice(0, 4)) + ".")); p.append(q); }
+  if (rs.bad.length) { const q = el("p"); q.append(el("strong", null, "Costs it  "), document.createTextNode(sentence(rs.bad.slice(0, 3)) + ".")); p.append(q); }
+  p.append(scoreBars(vs));
+  document.body.append(p);
+  const r = anchor.getBoundingClientRect(), pw = p.offsetWidth, phh = p.offsetHeight;
+  let top = r.bottom + 10; if (top + phh > innerHeight - 12) top = Math.max(12, r.top - phh - 10);
+  p.style.left = Math.min(innerWidth - pw - 12, Math.max(12, r.right - pw)) + "px"; p.style.top = top + "px";
+  popAbort = new AbortController(); const sig2 = { signal: popAbort.signal, capture: true };
+  setTimeout(() => {
+    if (!popAbort) return;
+    document.addEventListener("pointerdown", (e) => { if (!p.contains(e.target)) closePop(); }, sig2);
+    document.addEventListener("scroll", closePop, sig2);
+    document.addEventListener("keydown", (e) => { if (e.key === "Escape") closePop(); }, sig2);
+  }, 0);
+}
+function scoreBars(vs) {
+  const bars = el("div", "scorebar");
+  vs.parts.forEach(([name, pts, max]) => { const r = el("div", "r" + (pts < 0 ? " pen" : "")); const bar = el("i"); const fill = el("em"); fill.style.width = (max ? Math.max(0, pts) / max * 100 : 0) + "%"; bar.append(fill); r.append(el("div", null, name), bar, el("span", null, pts < 0 ? String(pts) : pts + "/" + max)); bars.append(r); });
+  return bars;
+}
+
+// ---------- card ----------
 function buildCard(l) {
   const c = el("article", "card"); c.dataset.id = l.id;
   const photos = (l.photos || []).filter(safePh);
@@ -590,223 +654,161 @@ function buildCard(l) {
   if (photos.length) {
     let i = 0; const img = el("img", "main"); img.alt = "Photo of " + (l.name || "listing"); img.decoding = "async"; img.draggable = false;
     const bars = el("div", "bars"); photos.forEach(() => bars.append(el("i")));
-    const prev = el("button", "nav l", "‹"), next = el("button", "nav r", "›"); prev.setAttribute("aria-label", "Previous photo"); next.setAttribute("aria-label", "Next photo");
-    const cnt = el("span", "count");
-    const exp = el("div", "expand"); exp.setAttribute("aria-label", "Tap to view photos full screen");
-    const blur = el("img", "blur"); blur.alt = ""; blur.draggable = false; media.append(blur);
-    const show = () => { img.src = photos[i]; const isFp = !!(l.floorplan && i === 1); if (!isFp) blur.src = photos[i]; blur.hidden = isFp; img.classList.toggle("fp", isFp); prev.disabled = i === 0; next.disabled = i === photos.length - 1; cnt.textContent = (i + 1) + " / " + photos.length; [...bars.children].forEach((b, k) => b.classList.toggle("on", k === i)); };
+    const prev = el("button", "nav l"), next = el("button", "nav r"); prev.append(ic("chevl")); next.append(ic("chevr"));
+    prev.setAttribute("aria-label", "Previous photo"); next.setAttribute("aria-label", "Next photo");
+    const exp = el("button", "expand"); exp.setAttribute("aria-label", "View photos full screen"); exp.tabIndex = -1;
+    const fpTag = el("span", "pill fptag", "Floor plan");
+    const show = () => { img.src = photos[i]; const isFp = !!(l.floorplan && i === 1); img.classList.toggle("fp", isFp); fpTag.hidden = !isFp; prev.disabled = i === 0; next.disabled = i === photos.length - 1; [...bars.children].forEach((b, k) => b.classList.toggle("on", k === i)); };
     prev.onclick = (e) => { e.stopPropagation(); i = Math.max(0, i - 1); show(); };
     next.onclick = (e) => { e.stopPropagation(); i = Math.min(photos.length - 1, i + 1); show(); };
     c.openPhotos = () => openLightbox(l, i);
-    media.append(img, exp, bars, prev, next, cnt);
-    if (l.floorplan && photos.length > 1) { const fb = el("button", "fpbtn", "Floor plan"); fb.onclick = (e) => { e.stopPropagation(); i = 1; show(); }; media.append(fb); }
-    show();
-    photos.slice(1, 3).forEach(p => { const im = new Image(); im.src = p; });
-  } else { media.append(el("div", "noph")); const n = el("span", "count", "No photos yet"); media.append(n); }
+    media.append(img, exp, el("div", "fade"), bars, prev, next, fpTag);
+    if (l.floorplan && photos.length > 1) { const fb = el("button", "pill fpbtn", "Floor plan"); fb.onclick = (e) => { e.stopPropagation(); i = 1; show(); }; media.append(fb); }
+    show(); photos.slice(1, 3).forEach(p => { const im = new Image(); im.decoding = "async"; im.src = p; });
+  } else { media.append(el("div", "noph"), el("div", "fade")); }
   const others = yesBy(l.id).filter(n => n !== S.me), stars = superBy(l.id).filter(n => n !== S.me);
-  if (stars.length) media.append(el("span", "tag l star", "⭐ " + stars.join(" & ")));
-  else if (others.length) media.append(el("span", "tag l liked", "♥ " + others.join(" & ")));
+  let topY = 24;
+  if (stars.length || others.length) { const pw = el("span", "pill who"); pw.append(ic(stars.length ? "starf" : "heartf"), document.createTextNode((stars.length ? stars : others).join(" & "))); if (stars.length) pw.style.color = "var(--gold-2)"; media.append(pw); topY = 58; }
   const sugg = suggestedIds().has(l.id);
-  if (sugg) { const rb = el("span", "ribbon", "★ Suggested"); if (!others.length && !stars.length) rb.style.top = "22px"; media.append(rb); }
+  if (sugg) { const rb = el("span", "pill sugg"); rb.style.top = topY + "px"; rb.append(ic("starf"), document.createTextNode("Suggested")); media.append(rb); }
   media.append(scoreBadge(l));
   c.append(media);
+
   const info = el("div", "panel");
-  info.append(el("div", "hood", l.hood || ""), el("h2", "name", l.name || l.address || "Listing"));
-  const stats = el("div", "stats");
-  const sf = sqft(l);
-  [[l.beds, "bed"], [l.baths ?? "?", "bath"], [sf ? sf.toLocaleString("en-US") : "—", sf ? "sq ft · " + Math.round(sf / ways(l)) + " each" : "sq ft not listed"]].forEach(([n, u]) => { const s = el("div", "stat"); s.append(el("b", null, String(n)), el("span", null, u)); stats.append(s); });
+  const eb = el("div", "eyebrow"); eb.append(el("span", null, l.hood || ""));
+  if ((l.lines || []).length) { const ln = el("span", "lines"); (l.lines || []).slice(0, 4).forEach(x => ln.append(bullet(x))); eb.append(ln); }
+  if (l.walk_min != null) eb.append(el("span", "walk", l.walk_min + " min"));
+  info.append(eb, el("h2", "name", l.name || l.address || "Listing"));
+  const pl = el("div", "priceline"); pl.append(el("b", null, money(l.price)));
+  const ps = el("span"); ps.append(document.createTextNode("/mo · "), el("strong", null, money(share(l))), document.createTextNode(" each" + (typeof l.net === "number" && l.net < l.price ? " · net " + money(l.net) : ""))); pl.append(ps); info.append(pl);
+  const sf = sqft(l), stats = el("div", "stats");
+  [[l.beds, "Beds"], [l.baths ?? "—", "Baths"], [sf ? sf.toLocaleString("en-US") : "—", sf ? "Sq ft · " + Math.round(sf / ways(l)) + " ea" : "Sq ft"]].forEach(([n, u]) => { const s = el("div", "stat"); s.append(el("b", null, String(n)), el("span", null, u)); stats.append(s); });
   info.append(stats);
-  const pr = el("div", "price"); pr.append(el("b", null, money(l.price)), el("span", null, "/mo" + (typeof l.net === "number" && l.net < l.price ? " · net " + money(l.net) : ""))); info.append(pr);
-  const r1 = el("div", "row");
-  const w = wd(l); r1.append(el("span", "chip " + w, w === "ok" ? "✓ W/D" : w === "bad" ? "✕ No W/D" : "? W/D"));
-  commutes(l).forEach(x => { const ch = el("span", "chip " + tone(x.v)); ch.append(el("span", "who", x.k), document.createTextNode(x.v != null ? x.v + "m" : "—")); r1.append(ch); });
-  info.append(r1);
-  const r2 = el("div", "row");
-  const tr = el("span", "chip"); (l.lines || []).slice(0, 3).forEach(x => tr.append(bullet(x))); tr.append(document.createTextNode((l.walk_min != null ? l.walk_min + " min" : "") )); r2.append(tr);
-  flags(l).filter(f => f[1] !== "good" || f[0] === "Roomy").slice(0, 3).forEach(([t, lv]) => r2.append(el("span", "chip " + lv, t)));
-  info.append(r2);
-  if (sugg) { const wy = el("div", "why"); wy.append(el("b", null, "Why it's suggested"), document.createTextNode(whyText(l))); info.append(wy); }
+  const ch = el("div", "chips");
+  const w = wd(l); const wc = el("span", "chip " + w); wc.append(el("span", "dot"), document.createTextNode(w === "ok" ? "W/D in unit" : w === "bad" ? "No W/D" : "W/D unconfirmed")); ch.append(wc);
+  commutes(l).forEach(x => { const c2 = el("span", "chip " + tone(x.v) + (x.who === S.me ? " me" : "")); c2.append(el("span", "who", x.k), document.createTextNode(x.v != null ? x.v + " min" : "—")); ch.append(c2); });
+  const badf = flags(l).find(f => f[1] === "bad"); if (badf) { const fc = el("span", "chip bad"); fc.append(el("span", "dot"), document.createTextNode(badf[0])); ch.append(fc); }
+  info.append(ch);
   if (l.catch) info.append(el("p", "catch", l.catch));
-  const sp = el("div", "split");
-  const sh = el("div", "sh"); sh.append(el("b", null, "Suggested split"), el("span", null, "even " + money(share(l)) + " each")); sp.append(sh);
-  const sr = el("div", "srow");
-  splitOf(l).forEach(([who, amt]) => { const p = el("div", "sp"); p.append(el("span", "who", who[0]), el("b", null, money(amt)), el("small", null, who === "Jared" ? "biggest room" : who)); sr.append(p); });
-  sp.append(sr); info.append(sp);
-  const mb = el("button", "more", "Fees, commutes & full details"); mb.onclick = () => openDetails(l); info.append(mb);
+  const sp = el("div", "split"); sp.append(el("span", "lbl", "Split"));
+  splitOf(l).forEach(([who, amt], k) => { if (k) sp.append(document.createTextNode("·")); const s2 = el("span"); s2.append(document.createTextNode(who[0] + " "), el("b", null, money(amt))); sp.append(s2); });
+  info.append(sp);
+  const mb = el("button", "more"); mb.append(document.createTextNode("Full details, fees & tiers"), ic("arrow")); mb.onclick = () => openDetails(l); info.append(mb);
   c.append(info);
-  c.append(el("div", "stamp yes", "LIKE"), el("div", "stamp no", "NOPE"), el("div", "stamp super", "★ FAVE"));
+  [["yes", "heartf"], ["no", "x"], ["super", "starf"]].forEach(([k, n]) => { const st = el("div", "stamp " + k); st.append(ic(n)); c.append(st); });
   return c;
 }
 function attachDrag(card) {
-  let x0 = 0, y0 = 0, dx = 0, on = false, pid = null, dec = false;
-  const ys = card.querySelector(".stamp.yes"), ns = card.querySelector(".stamp.no");
-  const setT = () => { card.style.transform = `translateX(${dx}px) rotate(${dx / 22}deg)`; ys.style.opacity = Math.max(0, Math.min(1, dx / 80)); ns.style.opacity = Math.max(0, Math.min(1, -dx / 80)); };
-  card.addEventListener("pointerdown", e => { if (e.target.closest("button,a")) return; x0 = e.clientX; y0 = e.clientY; dx = 0; on = true; dec = false; pid = e.pointerId; card.classList.remove("snap"); });
+  let x0 = 0, y0 = 0, dx = 0, on = false, pid = null, dec = false, t0 = 0, crossed = false, lastX = 0, lastT = 0, vx = 0;
+  const st = { yes: card.querySelector(".stamp.yes"), no: card.querySelector(".stamp.no") };
+  const setT = () => {
+    card.style.transform = `translateX(${dx}px) rotate(${dx / 24}deg)`;
+    const a = Math.min(1, Math.abs(dx) / 110); const k = dx > 0 ? "yes" : "no", o = dx > 0 ? "no" : "yes";
+    st[k].style.opacity = a; st[o].style.opacity = 0; st[k].firstChild.style.transform = `scale(${.6 + .4 * a})`;
+    const past = Math.abs(dx) > card.offsetWidth * .25; if (past && !crossed) vibe(6); crossed = past;
+  };
+  card.addEventListener("pointerdown", e => { if (!e.isPrimary || on || e.target.closest("button:not(.expand),a")) return; x0 = lastX = e.clientX; y0 = e.clientY; t0 = lastT = performance.now(); dx = 0; vx = 0; on = true; dec = false; crossed = false; pid = e.pointerId; card.classList.remove("snap"); });
   card.addEventListener("pointermove", e => {
     if (!on || e.pointerId !== pid) return; const mx = e.clientX - x0, my = e.clientY - y0;
-    if (!dec) { if (Math.abs(mx) < 8 && Math.abs(my) < 8) return; dec = true; if (Math.abs(my) > Math.abs(mx)) { on = false; return; } try { card.setPointerCapture(pid); } catch {} }
+    if (!dec) { if (Math.abs(mx) < 8 && Math.abs(my) < 8) return; dec = true; if (Math.abs(my) > Math.abs(mx)) { on = false; return; } S.dragging = true; try { card.setPointerCapture(pid); } catch {} }
+    const now = performance.now(); vx = (e.clientX - lastX) / Math.max(1, now - lastT); lastX = e.clientX; lastT = now;
     dx = mx; setT();
   });
+  card.addEventListener("touchmove", e => { if (S.dragging && dec) e.preventDefault(); }, { passive: false });
   const end = e => {
     if (e.pointerId !== pid) return;
-    if (on && !dec && e.type === "pointerup" && card.openPhotos && e.target.closest && e.target.closest(".media")) card.openPhotos();
-    if (!on) return; on = false;
-    if (Math.abs(dx) > card.offsetWidth * .25) fling(card, dx > 0 ? "yes" : "no"); else { card.classList.add("snap"); dx = 0; setT(); }
+    if (on && !dec && e.type === "pointerup" && performance.now() - t0 < 250 && card.openPhotos && e.target.closest(".media")) card.openPhotos();
+    if (!on) { S.dragging = false; return; } on = false;
+    const flick = Math.abs(vx) > .5 && Math.abs(dx) > 40;
+    if (dec && (Math.abs(dx) > card.offsetWidth * .25 || flick)) fling(card, dx > 0 ? "yes" : "no");
+    else { S.dragging = false; card.classList.add("snap"); dx = 0; setT(); st.yes.style.opacity = st.no.style.opacity = 0; }
   };
   card.addEventListener("pointerup", end); card.addEventListener("pointercancel", end);
 }
 function fling(card, v) {
-  if (!card || card.dataset.gone) return; card.dataset.gone = "1";
-  card.classList.remove("snap"); card.classList.add("fly");
-  card.querySelector(".stamp." + v).style.opacity = 1;
-  if (v === "super") card.style.transform = "translateY(-130%) scale(.9)";
-  else { const d = v === "yes" ? 1 : -1; card.style.transform = `translateX(${d * 150}%) rotate(${d * 22}deg)`; }
-  card.style.opacity = "0";
-  if (navigator.vibrate) try { navigator.vibrate(8); } catch {}
-  setTimeout(() => vote(card.dataset.id, v), 200);
+  if (!card || card.dataset.gone) { S.dragging = false; return; }
+  if (!S.me || !S.code) { S.dragging = false; card.classList.add("snap"); card.style.transform = ""; card.querySelectorAll(".stamp").forEach(s => s.style.opacity = 0); openOnb(); return; }
+  card.dataset.gone = "1"; card.classList.remove("snap"); card.classList.add("fly");
+  const s = card.querySelector(".stamp." + v); s.style.opacity = 1; s.firstChild.style.transform = "scale(1)";
+  if (v === "super") card.style.transform = "translateY(-120%) scale(.92)";
+  else { const d = v === "yes" ? 1 : -1; card.style.transform = `translateX(${d * 150}%) rotate(${d * 18}deg)`; }
+  card.style.opacity = "0"; vibe(8);
+  const under = $("deck").querySelector(".card.under"); if (under) { under.classList.add("promote"); under.classList.remove("under"); }
+  let done = false; const fin = () => { if (done) return; done = true; S.dragging = false; card.remove(); vote(card.dataset.id, v); };
+  card.addEventListener("transitionend", (e) => { if (e.target === card && e.propertyName === "transform") fin(); });
+  setTimeout(fin, 450);
 }
 
-// ---- sheets ----
-function sheet(build) {
-  const root = $("sheet-root"); root.replaceChildren();
-  const scrim = el("div", "scrim"); const sh = el("div", "sheet"); sh.setAttribute("role", "dialog"); sh.append(el("div", "grab"));
-  build(sh); scrim.append(sh); root.append(scrim);
-  scrim.addEventListener("click", e => { if (e.target === scrim) root.replaceChildren(); });
-  let y0 = null; sh.addEventListener("touchstart", e => { if (sh.scrollTop <= 0) y0 = e.touches[0].clientY; }, { passive: true });
-  sh.addEventListener("touchend", e => { if (y0 != null && e.changedTouches[0].clientY - y0 > 90) root.replaceChildren(); y0 = null; });
+// ---------- sheets ----------
+function sheet(build, keep) {
+  const root = $("sheet-root"); const old = root.querySelector(".sheet"); const y = keep && old ? old.scrollTop : 0;
+  let scrim = root.querySelector(".scrim");
+  if (!scrim) { scrim = el("div", "scrim"); root.append(scrim); scrim.addEventListener("click", e => { if (e.target === scrim) closeSheet(); }); }
+  const sh = el("div", "sheet" + (keep && old ? "" : " enter")); sh.setAttribute("role", "dialog"); sh.setAttribute("aria-modal", "true"); sh.append(el("div", "grab"));
+  build(sh); scrim.replaceChildren(sh); sh.scrollTop = y;
+  let y0 = null; sh.addEventListener("touchstart", e => { y0 = sh.scrollTop <= 0 ? e.touches[0].clientY : null; }, { passive: true });
+  sh.addEventListener("touchend", e => { if (y0 != null && e.changedTouches[0].clientY - y0 > 90) closeSheet(); y0 = null; });
+  if (!(keep && old)) { const h = sh.querySelector("h2"); if (h) { h.tabIndex = -1; h.focus({ preventScroll: true }); } }
 }
-const closeSheet = () => $("sheet-root").replaceChildren();
+const closeSheet = () => { $("sheet-root").replaceChildren(); };
 function openLightbox(l, start) {
   const ph = (l.photos || []).filter(safePh); if (!ph.length) return;
-  const root = $("sheet-root"); root.replaceChildren();
-  const lb = el("div", "lb"); lb.setAttribute("role", "dialog"); lb.setAttribute("aria-label", "Photos");
-  const bar = el("div", "bar"); const cap = el("span", null, ""); const x = el("button", null, "✕"); x.setAttribute("aria-label", "Close photos"); x.onclick = closeSheet;
+  const root = $("lb-root"); root.replaceChildren();
+  const lb = el("div", "lb"); lb.setAttribute("role", "dialog"); lb.setAttribute("aria-modal", "true"); lb.setAttribute("aria-label", "Photos");
+  const bar = el("div", "bar"); const cap = el("span", null, ""); const x = el("button"); x.append(ic("x")); x.setAttribute("aria-label", "Close photos"); x.onclick = () => root.replaceChildren();
   bar.append(cap, x);
   const strip = el("div", "strip");
-  ph.forEach((p, i) => { const im = el("img", l.floorplan && i === 1 ? "fp" : ""); im.src = p; im.alt = ""; strip.append(im); });
-  const upd = () => { const i = Math.round(strip.scrollLeft / strip.clientWidth); cap.textContent = (l.name || "") + " · " + (i + 1) + "/" + ph.length + (l.floorplan && i === 1 ? " · Floor plan" : ""); };
+  ph.forEach((p, i) => { const im = el("img", l.floorplan && i === 1 ? "fp" : ""); im.alt = ""; im.decoding = "async"; if (Math.abs(i - start) > 1) im.loading = "lazy"; im.src = p; strip.append(im); });
+  const upd = () => { const i = Math.round(strip.scrollLeft / strip.clientWidth); cap.textContent = (i + 1) + " / " + ph.length + (l.floorplan && i === 1 ? "  ·  Floor plan" : ""); };
   strip.addEventListener("scroll", upd, { passive: true });
-  lb.append(bar, strip); root.append(lb);
+  lb.append(bar, strip); root.append(lb); x.focus();
   requestAnimationFrame(() => { strip.scrollLeft = start * strip.clientWidth; upd(); });
 }
-document.addEventListener("keydown", e => { if (e.key === "Escape") closeSheet(); });
-function kv(box, rows) { const dl = el("dl", "kv"); rows.filter(r => r[1] != null && r[1] !== "").forEach(([k, v]) => { const d = el("div"); d.append(el("dt", null, k), el("dd", null, String(v))); dl.append(d); }); box.append(dl); }
+document.addEventListener("keydown", e => { if (e.key !== "Escape") return; if ($("lb-root").firstChild) $("lb-root").replaceChildren(); else closeSheet(); });
+function kv(box, rows) { const dl = el("dl", "kv"); rows.filter(r => r && r[1] != null && r[1] !== "").forEach(([k, v]) => { const d = el("div"); d.append(el("dt", null, k), el("dd", null, String(v))); dl.append(d); }); box.append(dl); }
 function pickRow(l) {
   const mine = myPicks()[l.id], r = el("div", "row3");
-  const n = el("button", "big" + (mine === "no" ? " dark" : ""), mine === "no" ? "✕ Passed" : "✕ Pass"); n.onclick = () => { vote(l.id, mine === "no" ? null : "no", true); openDetails(S.L[l.id]); };
-  const st = el("button", "big", mine === "super" ? "⭐ Faved" : "☆ Fave"); if (mine === "super") { st.style.background = "#f5b301"; st.style.color = "#111"; } st.onclick = () => { vote(l.id, mine === "super" ? null : "super", true); openDetails(S.L[l.id]); };
-  const y = el("button", "big" + (mine === "yes" ? " dark" : ""), mine === "yes" ? "♥ Liked" : "♥ Like"); y.onclick = () => { vote(l.id, mine === "yes" ? null : "yes", true); openDetails(S.L[l.id]); };
-  r.append(n, st, y); return r;
+  const mk = (cls, on, icon, label, pick) => { const b = el("button", "big" + (on ? " " + cls : "")); b.append(ic(icon), document.createTextNode(label)); b.onclick = () => { vote(l.id, on ? null : pick, true); openDetails(S.L[l.id], true); }; return b; };
+  r.append(mk("no", mine === "no", "x", mine === "no" ? "Passed" : "Pass", "no"), mk("gold", mine === "super", mine === "super" ? "starf" : "star", mine === "super" ? "Faved" : "Fave", "super"), mk("yes", mine === "yes", mine === "yes" ? "heartf" : "heart", mine === "yes" ? "Liked" : "Like", "yes"));
+  return r;
 }
 function tierRow(l) {
   const box = el("div"), mine = tierOf(S.me, l.id), tp = el("div", "tierpick");
-  TIERS.forEach(t => { const b = el("button", "t-" + t, t); b.setAttribute("aria-pressed", String(mine === t)); b.setAttribute("aria-label", "Tier " + t); b.onclick = () => { setTier(l.id, mine === t ? null : t); openDetails(S.L[l.id]); }; tp.append(b); });
+  TIERS.forEach(t => { const b = el("button", "t-" + t, t); b.setAttribute("aria-pressed", String(mine === t)); b.setAttribute("aria-label", "Tier " + t); b.onclick = () => { setTier(l.id, mine === t ? null : t); openDetails(S.L[l.id], true); }; tp.append(b); });
   box.append(tp);
-  const g = groupTier(l.id);
-  if (g) { const who = S.tiers.filter(t => t.listing_id === l.id).map(t => t.voter[0] + ":" + t.tier).join("  "); box.append(el("p", "note", "Group tier " + g.tier + " (" + who + ")")); }
+  const ts = S.tiers.filter(t => t.listing_id === l.id);
+  if (ts.length) { const g = groupTier(l.id); const n = el("p", "note"); n.style.marginTop = "10px"; n.textContent = "Group tier " + g.tier + " · " + ts.map(t => t.voter + " " + t.tier).join(", "); box.append(n); }
   return box;
 }
-function openDetails(l) {
-  if (!l) return;
+function openDetails(l, keep) {
+  if (!l) return; closePop();
   sheet(sh => {
     sh.append(el("h2", null, l.name || "Listing"), el("div", "sub", [l.address, l.hood].filter(Boolean).join(" · ")));
     const ph = (l.photos || []).filter(safePh);
-    if (ph.length) { const g = el("div", "gallery"); ph.forEach((p, i) => { const im = el("img", l.floorplan && i === 1 ? "fp" : ""); im.src = p; im.alt = ""; im.loading = "lazy"; im.onclick = () => openLightbox(l, i); g.append(im); }); sh.append(g); }
-    const top = el("div", "row"); top.append(scoreBadge(l, "mini")); top.lastChild.style.position = "static";
-    top.append(el("span", "mypick", money(l.price) + "/mo · " + money(share(l)) + " each"));
-    const sf = sqft(l); top.append(el("span", "mypick", l.beds + "bd · " + (l.baths ?? "?") + "ba" + (sf ? " · " + sf.toLocaleString() + " ft²" : "")));
-    sh.append(top);
-    if (suggestedIds().has(l.id)) { const wy = el("div", "why"); wy.append(el("b", null, "★ Suggested"), document.createTextNode(whyText(l))); sh.append(wy); }
+    if (ph.length) { const g = el("div", "gallery"); ph.forEach((p, i) => { const im = el("img", l.floorplan && i === 1 ? "fp" : ""); im.alt = ""; im.loading = "lazy"; im.decoding = "async"; im.src = p; im.onclick = () => openLightbox(l, i); g.append(im); }); sh.append(g); }
+    const hr = el("div", "headrow"); hr.append(scoreBadge(l, "inline"));
+    const m2 = el("div", "meta2"); m2.append(el("b", null, money(l.price) + "/mo"));
+    const sf = sqft(l); m2.append(el("span", null, money(share(l)) + " each · " + l.beds + " bd · " + (l.baths ?? "?") + " ba" + (sf ? " · " + sf.toLocaleString() + " sq ft" : "")));
+    hr.append(m2); sh.append(hr);
+    if (suggestedIds().has(l.id)) { const wy = el("div", "why"); wy.append(el("b", null, "Suggested"), document.createTextNode(whyText(l))); sh.append(wy); }
     sh.append(pickRow(l));
     sh.append(el("div", "sec", "Your tier")); sh.append(tierRow(l));
     const inCmp = S.cmp.includes(l.id);
-    const cb = el("button", "big" + (inCmp ? " dark" : ""), inCmp ? "✓ In compare (" + S.cmp.length + ")" : "＋ Add to compare"); cb.onclick = () => { toggleCmp(l.id); openDetails(S.L[l.id]); }; sh.append(cb);
-    const fl = flags(l); if (fl.length) { const f = el("div", "flags"); fl.forEach(([t, lv]) => f.append(el("span", "flag " + lv, t))); sh.append(f); }
+    const cb = el("button", "big" + (inCmp ? " solid" : "")); cb.append(ic(inCmp ? "check" : "plus"), document.createTextNode(inCmp ? "In compare (" + S.cmp.length + ")" : "Add to compare")); cb.onclick = () => { toggleCmp(l.id); openDetails(S.L[l.id], true); }; sh.append(cb);
+    const vs = valueScore(l); sh.append(el("div", "sec", "Value score · " + vs.score + " / 100")); sh.append(scoreBars(vs));
+    const fl = flags(l); if (fl.length) { const f = el("div", "flags"); fl.forEach(([t, lv]) => { const c = el("span", "chip " + (lv === "good" ? "ok" : lv)); c.append(el("span", "dot"), document.createTextNode(t)); f.append(c); }); sh.append(f); }
     if (l.catch) sh.append(el("p", "note", l.catch));
-    const vs = valueScore(l);
-    sh.append(el("div", "sec", "Bang for your buck · " + vs.score + "/100"));
-    const sb = el("div", "scorebar");
-    vs.parts.forEach(([name, pts, max]) => { const r = el("div", "r" + (pts < 0 ? " pen" : "")); const bar = el("i"); const fill = el("em"); fill.style.width = (max ? Math.max(0, pts) / max * 100 : 0) + "%"; bar.append(fill); r.append(el("div", null, name), bar, el("span", null, pts < 0 ? String(pts) : pts + "/" + max)); sb.append(r); });
-    sh.append(sb);
     sh.append(el("div", "sec", "Money"));
-    kv(sh, [["Rent", money(l.price) + "/mo"], ["Each (" + ways(l) + " ways)", money(share(l))], typeof l.net === "number" ? ["Net effective", money(l.net)] : null, ["Deal", l.concession], ["Fees", l.fees || "Not shown"], ["Move-in ≈", money(moveIn(l)) + " (" + money(moveIn(l) / ways(l)) + " each)"]].filter(Boolean));
-    sh.append(el("p", "note", "Move-in = first month + 1 month security + $20 application each. Add a broker fee if the tenant pays one, and a guarantor company fee (about 70–110% of a month) if not using a family guarantor."));
-    sh.append(el("div", "sec", "Commutes (estimates)"));
+    kv(sh, [["Rent", money(l.price) + "/mo"], ["Each (" + ways(l) + " ways)", money(share(l))], typeof l.net === "number" ? ["Net effective", money(l.net)] : null, ["Suggested split", splitOf(l).map(([w, a]) => w + " " + money(a)).join(" · ")], ["Deal", l.concession], ["Fees", l.fees || "Not shown"], ["Move-in ≈", money(moveIn(l)) + " (" + money(moveIn(l) / ways(l)) + " each)"]]);
+    sh.append(el("p", "note", "Move-in = first month + one month security + $20 application each. Add a broker fee if the tenant pays one, and a guarantor company fee (about 70–110% of a month) if not using a family guarantor."));
+    sh.append(el("div", "sec", "Commutes · estimates"));
     kv(sh, [["Stephen → work", l.commute_work_min != null ? l.commute_work_min + " min" : "—"], ["Stephen → studio", l.commute_studio_min != null ? l.commute_studio_min + " min" : "—"], ["Jared → 455 Park", l.commute_jared_min != null ? l.commute_jared_min + " min" : "—"], ["Leo → 178 5th", l.commute_leo_min != null ? l.commute_leo_min + " min" : "—"], ["Train", (l.lines || []).join(" ") + " · " + (l.station || "") + (l.walk_min != null ? " · " + l.walk_min + " min walk" : "")]]);
     sh.append(el("div", "sec", "Apartment"));
     kv(sh, [["Beds / baths", l.beds + " / " + (l.baths ?? "?")], ["Washer/dryer", l.wd || "Unknown"], ["Dishwasher", l.dishwasher === true ? "Yes" : l.dishwasher === false ? "No" : "Not listed"], ["Available", l.available], ["On market", l.days_listed != null ? l.days_listed + " days" : null], ["Perks", (l.perks || []).join(", ")], ["Source", [l.source, l.checked].filter(Boolean).join(" · ")]]);
     const r = el("div", "row2"); const u = safeUrl(l.url);
-    if (u) { const a = el("a", "big dark", "Open listing ↗"); a.href = u; a.target = "_blank"; a.rel = "noopener"; r.append(a); }
-    const m = el("button", "big", "Tour message"); m.onclick = () => openMsg(l); r.append(m); sh.append(r);
-  });
-}
-function openCompare() {
-  const ls3 = S.cmp.map(id => S.L[id]).filter(Boolean); if (ls3.length < 2) { toast("Pick at least 2 to compare.", true); return; }
-  sheet(sh => {
-    sh.append(el("h2", null, "Compare"), el("div", "sub", "Green = best in the row, red = worst."));
-    const wrap = el("div", "cmpwrap"), t = el("table", "cmp");
-    const rows = [
-      ["", l => { const d = el("div"); const p = (l.photos || []).find(safePh); if (p) { const im = el("img"); im.src = p; im.alt = ""; d.append(im); } d.append(el("div", "nm", l.name)); d.onclick = () => openDetails(l); return d; }],
-      ["Value score", l => valueScore(l).score, "hi"],
-      ["Group tier", l => (groupTier(l.id) || {}).tier || "—"],
-      ["Rent", l => l.price, "lo", money],
-      ["Each", l => share(l), "lo", money],
-      ["Beds / baths", l => l.beds + " / " + (l.baths ?? "?")],
-      ["Sq ft", l => sqft(l), "hi", v => v ? v.toLocaleString() : "—"],
-      ["Sq ft each", l => sqft(l) ? Math.round(sqft(l) / ways(l)) : null, "hi", v => v ?? "—"],
-      ["Worst commute", l => worst(l), "lo", v => v + " min"],
-      ["Stephen", l => Math.max(l.commute_work_min ?? 0, l.commute_studio_min ?? 0), "lo", v => v + " min"],
-      ["Jared", l => l.commute_jared_min, "lo", v => v != null ? v + " min" : "—"],
-      ["Leo", l => l.commute_leo_min, "lo", v => v != null ? v + " min" : "—"],
-      ["Walk to train", l => l.walk_min, "lo", v => v != null ? v + " min" : "—"],
-      ["W/D", l => wd(l) === "ok" ? "✓ In unit" : "? Check"],
-      ["Fees", l => l.fees || "—"],
-      ["Available", l => l.available || "—"],
-      ["Who likes it", l => yesBy(l.id).join(", ") || "—"],
-      ["Catch", l => l.catch || "—"]
-    ];
-    rows.forEach(([label, fn, better, fmt]) => {
-      const tr = el("tr"); tr.append(el("th", null, label));
-      const vals = ls3.map(fn); const nums = vals.filter(v => typeof v === "number");
-      const best = better === "hi" ? Math.max(...nums) : Math.min(...nums), worstV = better === "hi" ? Math.min(...nums) : Math.max(...nums);
-      vals.forEach(v => { const td = el("td"); if (v instanceof Node) td.append(v); else td.textContent = fmt ? fmt(v) : String(v ?? "—"); if (better && nums.length > 1 && typeof v === "number" && best !== worstV) { if (v === best) td.className = "best"; else if (v === worstV) td.className = "worst"; } tr.append(td); });
-      t.append(tr);
-    });
-    wrap.append(t); sh.append(wrap);
-    const cl = el("button", "big", "Clear compare"); cl.onclick = () => { S.cmp = []; closeSheet(); render(false); }; sh.append(cl);
-  });
-}
-function renderTiers() {
-  const box = $("v-tiers"); box.replaceChildren();
-  const head = el("div", "tierhead"); head.append(el("h1", "ptitle", "Tier list"));
-  const seg = el("div", "seg"); [["mine", "Mine"], ["group", "Group"]].forEach(([v, t]) => { const b = el("button", null, t); b.setAttribute("aria-pressed", String(S.tierMode === v)); b.onclick = () => { S.tierMode = v; renderTiers(); }; seg.append(b); });
-  head.append(seg); box.append(head);
-  box.append(el("p", "psub", S.tierMode === "mine" ? "Tap a place to rank it S–D. Your likes and faves without a tier wait in To rank." : "Average of everyone's tiers. Initials show who ranked it what."));
-  const pool = live().filter(bedOk);
-  const placed = {}; TIERS.forEach(t => placed[t] = []);
-  pool.forEach(l => { const t = S.tierMode === "mine" ? tierOf(S.me, l.id) : (groupTier(l.id) || {}).tier; if (t) placed[t].push(l); });
-  const card = (l) => {
-    const c = el("div", "tcard"); c.onclick = () => openDetails(l);
-    const p = (l.photos || []).find(safePh); if (p) { const im = el("img"); im.src = p; im.alt = ""; im.loading = "lazy"; c.append(im); } else c.append(el("div", "ph"));
-    c.append(el("small", null, l.name));
-    if (S.tierMode === "group") { const w = el("div", "who3"); S.tiers.filter(t => t.listing_id === l.id).forEach(t => { const i = el("i", "t-" + t.tier, t.voter[0]); w.append(i); }); c.append(w); }
-    const sb = scoreBadge(l, "mini"); c.append(sb);
-    return c;
-  };
-  TIERS.forEach(t => {
-    const row = el("div", "tierrow"); row.append(el("div", "lbl t-" + t, t));
-    const slots = el("div", "slots");
-    const items = placed[t].sort((a, b) => valueScore(b).score - valueScore(a).score);
-    if (items.length) items.forEach(l => slots.append(card(l))); else slots.append(el("span", "empty-t", "Nothing here yet"));
-    row.append(slots); box.append(row);
-  });
-  if (S.tierMode === "mine") {
-    const mp = myPicks(); const todo = pool.filter(l => isYes(mp[l.id]) && !tierOf(S.me, l.id));
-    box.append(el("h2", "ptitle", "To rank"));
-    const row = el("div", "tierrow"); row.style.gridTemplateColumns = "1fr"; const slots = el("div", "slots");
-    if (todo.length) todo.forEach(l => slots.append(card(l))); else slots.append(el("span", "empty-t", "Like or fave places and they'll show up here to rank."));
-    row.append(slots); box.append(row);
-  }
+    if (u) { const a = el("a", "big solid"); a.href = u; a.target = "_blank"; a.rel = "noopener"; a.append(document.createTextNode("Open listing"), ic("ext")); r.append(a); }
+    const m = el("button", "big"); m.append(ic("msg"), document.createTextNode("Tour message")); m.onclick = () => openMsg(l); r.append(m); sh.append(r);
+  }, keep);
 }
 function tourText(l) {
   return "Hi, I'm interested in " + (l.name || l.address) + (l.address && !(l.name || "").includes(l.address) ? " at " + l.address : "") + ". Is it still available, and could the lease start January 1?\n\nWe're " + (ways(l) === 3 ? "three" : "two") + " roommates with steady jobs; one of us will apply with a guarantor. Could we see it this weekend? Saturday or Sunday afternoon works.\n\nCould you also confirm the washer/dryer is in the unit and whether there's any broker or amenity fee?\n\nThanks,\n" + (S.me || "Stephen");
@@ -815,129 +817,216 @@ function openMsg(l) {
   sheet(sh => {
     sh.append(el("h2", null, "Tour message"), el("div", "sub", "Copy it and send it yourself."));
     const ta = el("textarea"); ta.value = tourText(l); sh.append(ta);
-    const r = el("div", "row2"); const st = el("div", "note", "");
-    const cp = el("button", "big dark", "Copy"); cp.onclick = async () => { try { await navigator.clipboard.writeText(ta.value); cp.textContent = "Copied ✓"; } catch { ta.select(); st.textContent = "Selected — long-press to copy."; } };
+    const r = el("div", "row2"); const st = el("p", "note", "");
     const bk = el("button", "big", "Back"); bk.onclick = () => openDetails(l);
+    const cp = el("button", "big solid", "Copy"); cp.onclick = async () => { try { await navigator.clipboard.writeText(ta.value); cp.textContent = "Copied"; } catch { ta.select(); st.textContent = "Selected — long-press to copy."; } };
     r.append(bk, cp); sh.append(r, st);
   });
 }
+function openCompare() {
+  const set = S.cmp.map(id => S.L[id]).filter(Boolean); if (set.length < 2) { toast("Pick at least two to compare.", true); return; }
+  sheet(sh => {
+    sh.append(el("h2", null, "Compare"), el("div", "sub", "Green is best in the row, red is worst."));
+    const wrap = el("div", "cmpwrap"), t = el("table", "cmp");
+    const rows = [
+      ["", l => { const d = el("div"); const p = (l.photos || []).find(safePh); if (p) { const im = el("img"); im.alt = ""; im.src = p; d.append(im); } const n = el("div", "nm", l.name); n.onclick = () => openDetails(l); d.append(n); return d; }],
+      ["Value", l => valueScore(l).score, "hi"], ["Group tier", l => (groupTier(l.id) || {}).tier || "—"],
+      ["Rent", l => l.price, "lo", money], ["Each", l => share(l), "lo", money], ["Beds / baths", l => l.beds + " / " + (l.baths ?? "?")],
+      ["Sq ft", l => sqft(l), "hi", v => v ? v.toLocaleString() : "—"], ["Sq ft each", l => sqft(l) ? Math.round(sqft(l) / ways(l)) : null, "hi", v => v ?? "—"],
+      ["Worst commute", l => worst(l), "lo", v => v != null ? v + " min" : "—"], ["Stephen", l => Math.max(l.commute_work_min ?? 0, l.commute_studio_min ?? 0) || null, "lo", v => v != null ? v + " min" : "—"],
+      ["Jared", l => l.commute_jared_min ?? null, "lo", v => v != null ? v + " min" : "—"], ["Leo", l => l.commute_leo_min ?? null, "lo", v => v != null ? v + " min" : "—"],
+      ["Walk", l => l.walk_min ?? null, "lo", v => v != null ? v + " min" : "—"], ["W/D", l => wd(l) === "ok" ? "In unit" : "Check"],
+      ["Fees", l => l.fees || "—"], ["Available", l => l.available || "—"], ["Liked by", l => yesBy(l.id).join(", ") || "—"], ["Catch", l => l.catch || "—"]
+    ];
+    rows.forEach(([label, fn, better, fmt]) => {
+      const tr = el("tr"); tr.append(el("th", null, label));
+      const vals = set.map(fn), nums = vals.filter(v => typeof v === "number");
+      const best = better === "hi" ? Math.max(...nums) : Math.min(...nums), wv = better === "hi" ? Math.min(...nums) : Math.max(...nums);
+      vals.forEach(v => { const td = el("td"); if (v instanceof Node) td.append(v); else td.textContent = fmt ? fmt(v) : String(v ?? "—"); if (better && nums.length > 1 && typeof v === "number" && best !== wv) td.className = v === best ? "best" : v === wv ? "worst" : ""; tr.append(td); });
+      t.append(tr);
+    });
+    wrap.append(t); sh.append(wrap);
+    const cl = el("button", "big", "Clear compare"); cl.onclick = () => { S.cmp = []; closeSheet(); render(false); }; sh.append(cl);
+  });
+}
 
-// ---- onboarding ----
-let pickName = null;
+// ---------- onboarding ----------
+let pickName = null, checking = false;
 function openOnb() {
   $("onb").hidden = false; pickName = S.me; $("code").value = S.code || ""; $("err").textContent = "";
   document.querySelectorAll(".person").forEach(p => p.setAttribute("aria-pressed", String(p.dataset.name === pickName)));
 }
-document.querySelectorAll(".person").forEach(p => p.onclick = () => { pickName = p.dataset.name; document.querySelectorAll(".person").forEach(q => q.setAttribute("aria-pressed", String(q === p))); });
-$("go").onclick = async () => {
+document.querySelectorAll(".person").forEach(p => p.onclick = () => { pickName = p.dataset.name; document.querySelectorAll(".person").forEach(q => q.setAttribute("aria-pressed", String(q === p))); vibe(4); });
+$("onbform").addEventListener("submit", async (e) => {
+  e.preventDefault(); if (checking) return;
   const code = $("code").value.trim().toLowerCase();
   if (!pickName) { $("err").textContent = "Tap your name first."; return; }
   if (!code) { $("err").textContent = "Enter the group code."; return; }
-  $("go").textContent = "Checking…";
+  checking = true; $("go").disabled = true; $("go").textContent = "Checking…";
   try { const ok = await api("rpc/lease_check", { method: "POST", body: JSON.stringify({ p_code: code }) });
-    if (!ok) { $("err").textContent = "That code isn't right."; $("go").textContent = "Start swiping"; return; }
-  } catch { $("err").textContent = "Couldn't check the code. Try again."; $("go").textContent = "Start swiping"; return; }
-  S.me = pickName; S.code = code; ls.set("me", S.me); ls.set("code", S.code); $("go").textContent = "Start swiping"; $("onb").hidden = true; S.hist = []; render(true);
-};
+    if (!ok) { $("err").textContent = "That code isn't right."; return; }
+    S.me = pickName; S.code = code; ls.set("me", S.me); ls.set("code", S.code); $("onb").hidden = true; S.hist = { "2": [], "3": [] }; S.ver++; render(true);
+  } catch { $("err").textContent = "Couldn't check the code. Try again."; }
+  finally { checking = false; $("go").disabled = false; $("go").textContent = "Start swiping"; }
+});
 $("peek").onclick = () => { $("onb").hidden = true; };
 $("me").onclick = openOnb;
 
-// ---- render ----
+// ---------- render ----------
 function emptyIn(box, title, text, btn) {
   const e = el("div", "empty"); e.append(el("strong", null, title)); if (text) e.append(el("span", null, text));
-  if (btn) { const b = el("button", "pill-btn", btn[0]); b.onclick = btn[1]; e.append(b); } box.append(e);
+  if (btn) { const b = el("button", "cta", btn[0]); b.onclick = btn[1]; e.append(b); } box.append(e);
 }
+function updateDeckButtons(n) { ["b-no", "b-yes", "b-info", "b-star"].forEach(id => $(id).disabled = !n); $("b-undo").disabled = !S.hist[section()].length; }
 function renderDeck(force) {
+  if (S.dragging) return;
   const box = $("deck"), list = deck();
-  const top = box.querySelector(".card:not(.under)");
-  if (!force && top && top.dataset.id === list[0]?.id && !top.dataset.gone && box.querySelector(".card.under")?.dataset.id === list[1]?.id) return;
+  const top = box.querySelector(".card:not(.under)"), under = box.querySelector(".card.under");
+  updateDeckButtons(list.length);
+  if (!force && top && top.dataset.id === list[0]?.id && !top.dataset.gone && (under?.dataset.id || null) === (list[1]?.id || null)) return;
+  if (!force && top && !top.dataset.gone && top.dataset.id === list[0]?.id) {
+    if (under) under.remove(); if (list[1]) { const u = buildCard(list[1]); u.classList.add("under"); box.prepend(u); } return;
+  }
   box.replaceChildren();
-  ["b-no", "b-yes", "b-info", "b-star"].forEach(id => $(id).disabled = !list.length); $("b-undo").disabled = !S.hist.length;
   if (!S.loaded) { emptyIn(box, "Loading…"); return; }
   if (S.err) { emptyIn(box, "Offline", S.err, ["Retry", loadAll]); return; }
   if (!live().some(bedOk)) { emptyIn(box, "Nothing here yet", "New places get added as they're found."); return; }
-  if (!S.me) { emptyIn(box, "Who's swiping?", "Pick your name and enter the group code to start.", ["Start", openOnb]); return; }
-  if (!list.length) { const m = matches().length; emptyIn(box, "You're all caught up", m ? m + " match" + (m > 1 ? "es" : "") + " so far." : "New places get added as they're found.", ["See matches", () => location.hash = "matches"]); return; }
+  if (!S.me) { emptyIn(box, "Who's swiping?", "Pick your name and enter the group code.", ["Start", openOnb]); return; }
+  if (!list.length) { const m = matches().length; emptyIn(box, "All caught up", m ? m + " match" + (m > 1 ? "es" : "") + " so far." : "New places get added as they're found.", ["See matches", () => location.hash = "matches"]); return; }
   if (list[1]) { const u = buildCard(list[1]); u.classList.add("under"); box.append(u); }
   const c = buildCard(list[0]); box.append(c); attachDrag(c);
+}
+// promoted under-card becomes the top card once its vote lands
+function syncAfterFling() {
+  const box = $("deck"), list = deck(); const promoted = box.querySelector(".card.promote");
+  if (promoted && promoted.dataset.id === list[0]?.id) {
+    promoted.classList.remove("promote"); attachDrag(promoted); updateDeckButtons(list.length);
+    if (list[1]) { const u = buildCard(list[1]); u.classList.add("under"); box.prepend(u); }
+    return true;
+  }
+  return false;
 }
 function item(l, mode) {
   const it = el("div", "item" + (l.status === "gone" ? " gone" : "") + (S.cmp.includes(l.id) ? " sel" : ""));
   it.onclick = (e) => { if (e.target.closest("button")) return; openDetails(l); };
-  const tw = el("div", "thumbwrap");
-  const p = (l.photos || []).find(safePh); if (p) { const im = el("img", "thumb"); im.src = p; im.alt = ""; im.loading = "lazy"; tw.append(im); } else tw.append(el("div", "thumb"));
+  const tw = el("div", "thumbwrap"); const p = (l.photos || []).find(safePh);
+  if (p) { const im = el("img", "thumb"); im.alt = ""; im.loading = "lazy"; im.decoding = "async"; im.src = p; tw.append(im); } else tw.append(el("div", "thumb"));
   tw.append(scoreBadge(l, "mini")); it.append(tw);
   const m = el("div", "im");
-  const t = el("div", "it"); t.append(el("b", null, l.name || l.address), el("span", null, money(share(l)))); m.append(t);
+  const t = el("div", "it"); t.append(el("b", null, l.name || l.address), el("span", null, money(share(l)) + " ea")); m.append(t);
   const meta = el("div", "meta"); (l.lines || []).slice(0, 3).forEach(x => meta.append(bullet(x)));
-  meta.append(document.createTextNode((l.hood || "") + " · " + l.beds + "bd/" + (l.baths ?? "?") + "ba · worst " + worst(l) + "m")); m.append(meta);
-  const tags = el("div", "meta");
-  if (suggestedIds().has(l.id)) tags.append(el("span", "sugg", "★ Suggested"));
+  const sf = sqft(l), w = worst(l);
+  meta.append(document.createTextNode((l.hood || "") + " · " + l.beds + "/" + (l.baths ?? "?") + (sf ? " · " + sf.toLocaleString() + " ft²" : "") + (w != null ? " · " + w + " min" : ""))); m.append(meta);
+  const tags = el("div", "tagrow");
+  if (suggestedIds().has(l.id)) { const s = el("span", "tag gold"); s.append(ic("starf"), document.createTextNode("Suggested")); tags.append(s); }
   const gt = groupTier(l.id); if (gt) tags.append(el("span", "tierchip t-" + gt.tier, gt.tier));
-  const mt = tierOf(S.me, l.id); if (mt) tags.append(el("span", null, "you: " + mt));
+  if (mode !== "match") { const vs = el("div", "votes"); ["Stephen", "Jared", "Leo"].forEach(n => { const pk = picksOf(n)[l.id]; if (n === "Leo" && l.beds < 3 && !pk) return; const v = el("span", "v " + (pk || "")); v.append(document.createTextNode(n[0])); if (pk) v.append(ic(pk === "super" ? "starf" : pk === "yes" ? "heartf" : "x")); vs.append(v); }); tags.append(vs); }
   if (tags.childNodes.length) m.append(tags);
+  const b = el("div", "btns");
   if (mode === "match") {
-    const st = S.status[l.id] || STAGES[0];
-    m.append(el("div", "stagept", yesBy(l.id).join(" + ") + " · " + st));
-    const b = el("div", "btns"); const next = STAGES[(STAGES.indexOf(st) + 1) % STAGES.length];
-    const nb = el("button", "b dark", "→ " + next); nb.onclick = () => setStage(l.id, next);
-    const ms = el("button", "b", "Message"); ms.onclick = () => openMsg(l);
-    const dt = el("button", "b", "Details"); dt.onclick = () => openDetails(l);
-    b.append(nb, ms, dt); m.append(b);
+    const st = S.status[l.id] || STAGES[0]; m.append(el("div", "stagept", yesBy(l.id).join(" + ") + " · " + st));
+    const next = STAGES[(STAGES.indexOf(st) + 1) % STAGES.length];
+    const nb = el("button", "b solid", next); nb.onclick = () => setStage(l.id, next);
+    const ms = el("button", "b"); ms.append(ic("msg"), document.createTextNode("Message")); ms.onclick = () => openMsg(l);
+    b.append(nb, ms);
   } else {
-    const vs = el("div", "votes"); ["Stephen", "Jared", "Leo"].forEach(n => { const pk = picksOf(n)[l.id]; if (n === "Leo" && l.beds < 3 && !pk) return; vs.append(el("span", "v " + (pk || ""), n[0] + (pk === "super" ? " ⭐" : pk === "yes" ? " ♥" : pk === "no" ? " ✕" : " ·"))); }); m.append(vs);
-    const b = el("div", "btns"); const mine = myPicks()[l.id];
-    const st = el("button", "b" + (mine === "super" ? " on-star" : ""), "⭐"); st.setAttribute("aria-label", "Favorite"); st.onclick = () => vote(l.id, mine === "super" ? null : "super", true);
-    const y = el("button", "b" + (mine === "yes" ? " on-yes" : ""), "♥"); y.setAttribute("aria-label", "Like"); y.onclick = () => vote(l.id, mine === "yes" ? null : "yes", true);
-    const n = el("button", "b" + (mine === "no" ? " on-no" : ""), "✕"); n.setAttribute("aria-label", "Pass"); n.onclick = () => vote(l.id, mine === "no" ? null : "no", true);
-    const cp = el("button", "b cmp", S.cmp.includes(l.id) ? "✓ Compare" : "＋ Compare"); cp.setAttribute("aria-pressed", String(S.cmp.includes(l.id))); cp.onclick = () => toggleCmp(l.id);
-    b.append(st, y, n, cp); m.append(b);
+    const mine = myPicks()[l.id];
+    const mk = (pick, on, icn, cls, label) => { const x = el("button", "b" + (on ? " " + cls : "")); x.append(ic(icn)); x.setAttribute("aria-label", label); x.setAttribute("aria-pressed", String(on)); x.onclick = () => vote(l.id, on ? null : pick, true); return x; };
+    b.append(mk("super", mine === "super", mine === "super" ? "starf" : "star", "on-star", "Favorite"), mk("yes", mine === "yes", mine === "yes" ? "heartf" : "heart", "on-yes", "Like"), mk("no", mine === "no", "x", "on-no", "Pass"));
+    const inC = S.cmp.includes(l.id); const cp = el("button", "b" + (inC ? " solid" : "")); cp.append(ic(inC ? "check" : "plus"), document.createTextNode("Compare")); cp.setAttribute("aria-pressed", String(inC)); cp.onclick = () => toggleCmp(l.id); b.append(cp);
   }
-  it.append(m); return it;
+  m.append(b); it.append(m); return it;
 }
+function keepScroll(box, fn) { const y = box.scrollTop; fn(); box.scrollTop = y; }
 function renderMatches() {
-  const box = $("v-matches"); box.replaceChildren();
-  box.append(el("h1", "ptitle", section() === "3" ? "Matches" : "2-bed backup matches"), el("p", "psub", "Places at least two of you liked. Cheapest per person first."));
-  const ms = matches(); if (!ms.length) { box.append(el("p", "note", "No matches yet. Keep swiping.")); return; }
-  ms.forEach(l => box.append(item(l, "match")));
+  const box = $("v-matches"); keepScroll(box, () => {
+    box.replaceChildren();
+    box.append(el("h1", "ptitle", section() === "3" ? "Matches" : "Backup matches"), el("p", "psub", "Places at least two of you love. Tap one to open it."));
+    const ms = matches(); if (!ms.length) { box.append(el("p", "note", "No matches yet. Keep swiping.")); return; }
+    const list = el("div", "list"); ms.forEach(l => list.append(item(l, "match"))); box.append(list);
+  });
+}
+function renderTiers() {
+  const box = $("v-tiers"); keepScroll(box, () => {
+    box.replaceChildren();
+    const head = el("div", "tierhead"); head.append(el("h1", "ptitle", "Tier list"));
+    const seg = el("div", "seg"); [["mine", "Mine"], ["group", "Group"]].forEach(([v, t]) => { const b = el("button", null, t); b.setAttribute("aria-pressed", String(S.tierMode === v)); b.onclick = () => { S.tierMode = v; renderTiers(); }; seg.append(b); });
+    head.append(seg); box.append(head);
+    box.append(el("p", "psub", S.tierMode === "mine" ? "Tap a place to rank it. Likes and faves without a tier wait below." : "Everyone's tiers averaged. Initials show who said what."));
+    const pool = live().filter(bedOk), placed = {}; TIERS.forEach(t => placed[t] = []);
+    pool.forEach(l => { const t = S.tierMode === "mine" ? tierOf(S.me, l.id) : (groupTier(l.id) || {}).tier; if (t) placed[t].push(l); });
+    const card = (l) => {
+      const c = el("div", "tcard"); c.onclick = () => openDetails(l); c.setAttribute("role", "button"); c.tabIndex = 0;
+      const p = (l.photos || []).find(safePh); if (p) { const im = el("img"); im.alt = ""; im.loading = "lazy"; im.decoding = "async"; im.src = p; c.append(im); } else c.append(el("div", "ph"));
+      c.append(el("small", null, l.name));
+      if (S.tierMode === "group") { const w = el("div", "who3"); S.tiers.filter(t => t.listing_id === l.id).forEach(t => w.append(el("i", "t-" + t.tier, t.voter[0]))); c.append(w); }
+      c.append(scoreBadge(l, "mini")); return c;
+    };
+    const wrap = el("div", "tiers");
+    TIERS.forEach(t => { const row = el("div", "tierrow"); row.append(el("div", "lbl t-" + t, t)); const slots = el("div", "slots"); const items = placed[t].sort((a, b) => valueScore(b).score - valueScore(a).score); if (items.length) items.forEach(l => slots.append(card(l))); else slots.append(el("span", "empty-t", "—")); row.append(slots); wrap.append(row); });
+    box.append(wrap);
+    if (S.tierMode === "mine") {
+      const mp = myPicks(); const todo = pool.filter(l => isYes(mp[l.id]) && !tierOf(S.me, l.id));
+      box.append(el("h2", "h2", "To rank"));
+      const row = el("div", "tierrow"); row.style.gridTemplateColumns = "1fr"; row.style.borderRadius = "18px"; const slots = el("div", "slots");
+      if (todo.length) todo.forEach(l => slots.append(card(l))); else slots.append(el("span", "empty-t", "Like or fave places and they'll land here."));
+      row.append(slots); box.append(row);
+    }
+  });
 }
 function renderAll() {
-  const box = $("v-all"); box.replaceChildren();
-  let ls2 = Object.values(S.L).filter(bedOk);
-  box.append(el("h1", "ptitle", section() === "3" ? "3-bed listings" : "2-bed backups"), el("p", "psub", ls2.length + " places" + (section() === "2" ? " · Stephen + Jared only, in case Leo's out" : "")));
-  const fb = el("div", "filters"), mp = myPicks(), sg = suggestedIds();
-  const FILT = { all: ["Everything", () => true], sugg: ["★ Suggested", l => sg.has(l.id)], super: ["⭐ My faves", l => mp[l.id] === "super"], yes: ["♥ Liked", l => isYes(mp[l.id])], no: ["✕ Passed", l => mp[l.id] === "no"], new: ["Not seen", l => !mp[l.id]] };
-  Object.entries(FILT).forEach(([k, [t, f]]) => { const b = el("button", null, t + " " + ls2.filter(f).length); b.setAttribute("aria-pressed", String(S.filter === k)); b.onclick = () => { S.filter = k; renderAll(); }; fb.append(b); });
-  box.append(fb);
-  const keep = (FILT[S.filter] || FILT.all)[1]; ls2 = ls2.filter(keep);
-  const sb = el("div", "sortbar"); [["value", "Best value"], ["size", "Biggest"], ["share", "Cheapest each"], ["commute", "Shortest commute"], ["new", "Newest"]].forEach(([v, t]) => { const b = el("button", null, t); b.setAttribute("aria-pressed", String(S.sort === v)); b.onclick = () => { S.sort = v; renderAll(); }; sb.append(b); }); box.append(sb);
-  ls2.sort((a, b) => (a.status === "gone") - (b.status === "gone") || (S.sort === "value" ? valueScore(b).score - valueScore(a).score : S.sort === "size" ? bySize(a, b) : S.sort === "commute" ? worst(a) - worst(b) : S.sort === "new" ? (b.ord ?? 0) - (a.ord ?? 0) : share(a) - share(b))).forEach(l => box.append(item(l, "all")));
+  const box = $("v-all"); keepScroll(box, () => {
+    box.replaceChildren();
+    let pool = Object.values(S.L).filter(bedOk);
+    box.append(el("h1", "ptitle", section() === "3" ? "Every place" : "2-bed backups"), el("p", "psub", pool.length + " places" + (section() === "2" ? " · Stephen + Jared, in case Leo's out" : "")));
+    const mp = myPicks(), sg = suggestedIds();
+    const FILT = { all: ["All", () => true], sugg: ["Suggested", l => sg.has(l.id)], super: ["Faves", l => mp[l.id] === "super"], yes: ["Liked", l => isYes(mp[l.id])], no: ["Passed", l => mp[l.id] === "no"], new: ["Not seen", l => !mp[l.id]] };
+    const fb = el("div", "pills"); Object.entries(FILT).forEach(([k, [t, f]]) => { const b = el("button"); b.append(document.createTextNode(t), el("small", null, String(pool.filter(f).length))); b.setAttribute("aria-pressed", String(S.filter === k)); b.onclick = () => { S.filter = k; renderAll(); }; fb.append(b); });
+    box.append(fb);
+    pool = pool.filter((FILT[S.filter] || FILT.all)[1]);
+    const sb = el("div", "pills"); [["value", "Best value"], ["size", "Biggest"], ["share", "Cheapest each"], ["commute", "Shortest commute"], ["new", "Newest"]].forEach(([v, t]) => { const b = el("button", null, t); b.setAttribute("aria-pressed", String(S.sort === v)); b.onclick = () => { S.sort = v; renderAll(); }; sb.append(b); }); box.append(sb);
+    const wv = (l) => worst(l) ?? 99;
+    pool.sort((a, b) => (a.status === "gone") - (b.status === "gone") || (S.sort === "value" ? valueScore(b).score - valueScore(a).score : S.sort === "size" ? bySize(a, b) : S.sort === "commute" ? wv(a) - wv(b) : S.sort === "new" ? (b.ord ?? 0) - (a.ord ?? 0) : share(a) - share(b)));
+    const list = el("div", "list"); pool.forEach(l => list.append(item(l, "all"))); box.append(list);
+    if (!pool.length) box.append(el("p", "note", "Nothing in this filter yet."));
+  });
 }
+let lastView = null;
 function render(force) {
   const v = ["swipe", "matches", "tiers", "all"].includes(S.view) ? S.view : "swipe";
   closePop();
-  $("v-swipe").hidden = v !== "swipe"; $("actions").hidden = v !== "swipe"; $("v-matches").hidden = v !== "matches"; $("v-all").hidden = v !== "all"; $("v-tiers").hidden = v !== "tiers";
-  $("cmpbar").hidden = !S.cmp.length || v === "swipe"; $("cmpt").textContent = S.cmp.length + " picked"; $("cmpgo").disabled = S.cmp.length < 2;
+  const changed = v !== lastView; lastView = v;
+  ["swipe", "matches", "tiers", "all"].forEach(k => { $("v-" + k).hidden = v !== k; });
+  $("actions").hidden = v !== "swipe";
+  if (changed && v !== "swipe") { const pg = $("v-" + v); pg.style.animation = "none"; void pg.offsetWidth; pg.style.animation = ""; }
+  $("cmpbar").hidden = !S.cmp.length || v === "swipe"; $("cmpt").textContent = S.cmp.length + " to compare"; $("cmpgo").disabled = S.cmp.length < 2;
   document.querySelectorAll(".tabs a").forEach(a => a.setAttribute("aria-current", a.dataset.v === v ? "page" : "false"));
-  document.querySelectorAll(".seg button").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.beds === section())));
-  document.querySelector(".seg").hidden = S.me === "Leo";
+  document.querySelectorAll("#seg button").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.beds === section())));
+  $("seg").hidden = S.me === "Leo";
   $("me").textContent = S.me ? S.me[0] : "?";
-  const mc = matches().length; $("mcount").hidden = !mc; $("mcount").textContent = mc;
-  if (v === "swipe") renderDeck(force); else if (v === "matches") renderMatches(); else if (v === "tiers") renderTiers(); else renderAll();
+  const mc = matches().length; $("mdot").hidden = !mc;
+  if (v === "swipe") { if (!force && syncAfterFling()) return; renderDeck(force); }
+  else if (v === "matches") renderMatches(); else if (v === "tiers") renderTiers(); else renderAll();
 }
-function setBeds(b) { S.beds = b; ls.set("beds", b); render(true); }
-document.querySelectorAll(".seg button").forEach(b => b.onclick = () => setBeds(b.dataset.beds));
-const topCard = () => $("deck").querySelector(".card:not(.under)");
-$("b-yes").onclick = () => fling(topCard(), "yes");
-$("b-star").onclick = () => fling(topCard(), "super");
-$("cmpgo").onclick = () => openCompare();
-$("cmpx").onclick = () => { S.cmp = []; render(false); };
-$("b-no").onclick = () => fling(topCard(), "no");
-$("b-undo").onclick = undo;
+function setBeds(b) { S.beds = b; ls.set("beds", b); S.ver++; render(true); }
+document.querySelectorAll("#seg button").forEach(b => b.onclick = () => setBeds(b.dataset.beds));
+
+// icons into static buttons / tabs
+[["b-undo", "undo"], ["b-no", "x"], ["b-star", "starf"], ["b-yes", "heartf"], ["b-info", "info"], ["cmpx", "x"]].forEach(([id, n]) => $(id).append(ic(n)));
+document.querySelectorAll(".tabs a").forEach(a => { a.prepend(ic(a.dataset.ic)); if (a.dataset.v === "matches") { const d = el("span", "dotb"); d.id = "mdot"; d.hidden = true; a.append(d); } });
+const topCard = () => $("deck").querySelector(".card:not(.under):not(.promote)");
+const press = (id) => { const b = $(id); b.classList.add("pressed"); setTimeout(() => b.classList.remove("pressed"), 90); };
+$("b-yes").onclick = () => { press("b-yes"); fling(topCard(), "yes"); };
+$("b-no").onclick = () => { press("b-no"); fling(topCard(), "no"); };
+$("b-star").onclick = () => { press("b-star"); fling(topCard(), "super"); };
+$("b-undo").onclick = () => { press("b-undo"); undo(); };
 $("b-info").onclick = () => { const c = topCard(); if (c) openDetails(S.L[c.dataset.id]); };
-document.addEventListener("keydown", e => { if (!$("onb").hidden || $("sheet-root").firstChild || e.target.closest("input,textarea") || S.view !== "swipe") return; if (e.key === "ArrowRight") $("b-yes").click(); if (e.key === "ArrowLeft") $("b-no").click(); });
-window.addEventListener("hashchange", () => { S.view = location.hash.slice(1) || "swipe"; closeSheet(); render(true); });
+$("cmpgo").onclick = openCompare;
+$("cmpx").onclick = () => { S.cmp = []; render(false); };
+document.addEventListener("keydown", e => { if (!$("onb").hidden || $("sheet-root").firstChild || $("lb-root").firstChild || e.target.closest("input,textarea") || S.view !== "swipe") return; if (e.key === "ArrowRight") $("b-yes").click(); if (e.key === "ArrowLeft") $("b-no").click(); if (e.key === "ArrowUp") $("b-star").click(); });
+window.addEventListener("hashchange", () => { S.view = location.hash.slice(1) || "swipe"; closeSheet(); $("lb-root").replaceChildren(); render(true); });
 document.addEventListener("visibilitychange", () => { if (!document.hidden) refresh(); });
+window.addEventListener("online", refresh);
 setInterval(() => { if (!document.hidden) refresh(); }, 20000);
 
 S.view = location.hash.slice(1) || "swipe";

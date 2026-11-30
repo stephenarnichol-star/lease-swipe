@@ -496,6 +496,8 @@ function flags(l) {
   const sf = sqft(l);
   if (sf && l.beds >= 3 && sf < 1000) f.push(["Tight for 3", "meh"]);
   if (sf && sf >= 1300) f.push(["Roomy", "good"]);
+  const rt = l.rats;
+  if (rt) { if (rt.bld_ra) f.push(["Rats found in building", "bad"]); if (rt.level === "high") f.push(["Rat-heavy block", "bad"]); else if (rt.level === "med") f.push(["Some rats nearby", "meh"]); else f.push(["Few rats reported", "good"]); }
   return f.sort((a, b) => ({ bad: 0, meh: 1, good: 2 }[a[1]] - { bad: 0, meh: 1, good: 2 }[b[1]]));
 }
 
@@ -522,6 +524,8 @@ function valueScore(l) {
   if (/convertible|flex|basement/.test(txt + " " + String(l.name).toLowerCase())) pen += 10;
   if (/income-restricted|income limits|lottery/.test(txt)) pen += 20;
   if (pen) parts.push(["Penalties", -pen, 0]);
+  const rt = l.rats; const rp = rt ? (rt.level === "high" ? 5 : rt.level === "med" ? 2 : 0) + (rt.bld_ra ? 5 : 0) : 0;
+  if (rp) parts.push(["Rats", -rp, 0]);
   const r = { score: Math.max(0, Math.min(100, parts.reduce((s, p) => s + p[1], 0))), parts };
   scoreCache.set(l.id, r); return r;
 }
@@ -549,6 +553,7 @@ function reasons(l) {
   if (l.beds >= 4) good.push("a spare 4th room");
   if (wd(l) !== "ok") bad.push("washer/dryer not confirmed");
   if ((l.price || 0) > target(l)) bad.push("above the " + money(target(l)) + " target");
+  if (l.rats && l.rats.bld_ra) bad.unshift("rats found in the building"); else if (l.rats && l.rats.level === "high") bad.push("rat-heavy block");
   if (!sf) bad.push("size not listed");
   return { good, bad };
 }
@@ -848,6 +853,15 @@ function openDetails(l, keep) {
     sh.append(el("p", "note", "Move-in = first month + one month security + $20 application each. Add a broker fee if the tenant pays one, and a guarantor company fee (about 70–110% of a month) if not using a family guarantor."));
     sh.append(el("div", "sec", "Commutes · estimates"));
     kv(sh, [["Stephen → work", l.commute_work_min != null ? l.commute_work_min + " min" : "—"], ["Stephen → studio", l.commute_studio_min != null ? l.commute_studio_min + " min" : "—"], ["Jared → 455 Park", l.commute_jared_min != null ? l.commute_jared_min + " min" : "—"], ["Leo → 178 5th", l.commute_leo_min != null ? l.commute_leo_min + " min" : "—"], ["Train", (l.lines || []).join(" ") + " · " + (l.station || "") + (l.walk_min != null ? " · " + l.walk_min + " min walk" : "")]]);
+    if (l.rats) {
+      const rt = l.rats, LV = { low: "Low", med: "Medium", high: "High" };
+      sh.append(el("div", "sec", "Rats · NYC Health data" + (rt.approx ? " · approx. location" : "")));
+      kv(sh, [["Block rat level", LV[rt.level] + (rt.level === "low" ? " — quiet" : rt.level === "high" ? " — among the worst on our list" : "")],
+        ["311 rat complaints", rt.c311 + " within 150 m, past 12 months" + (rt.spam ? " (repeat calls from " + rt.spam.toLowerCase() + " not counted)" : "")],
+        ["City inspections nearby", rt.near_total ? rt.near_active + " of " + rt.near_total + " found rats, past 12 months" : "None in past 12 months"],
+        ["This building", rt.bld_n == null ? "Not checked (exact address unknown)" : rt.bld_n === 0 ? "No inspections since Dec 2024" : rt.bld_ra ? "Rats found " + rt.bld_ra + " of " + rt.bld_n + " inspections since Dec 2024 (last " + rt.bld_last + ")" : "Passed all " + rt.bld_n + " inspections since Dec 2024"]]);
+      const ra = el("a", "note"); ra.href = "https://a816-dohbesp.nyc.gov/IndicatorPublic/rats/"; ra.target = "_blank"; ra.rel = "noopener"; ra.textContent = "Look it up on the NYC Rat Map ↗"; sh.append(ra);
+    }
     sh.append(el("div", "sec", "Apartment"));
     kv(sh, [["Beds / baths", l.beds + " / " + (l.baths ?? "?")], ["Washer/dryer", l.wd || "Unknown"], ["Dishwasher", l.dishwasher === true ? "Yes" : l.dishwasher === false ? "No" : "Not listed"], ["Available", l.available], ["On market", l.days_listed != null ? l.days_listed + " days" : null], ["Perks", (l.perks || []).join(", ")], ["Source", [l.source, l.checked].filter(Boolean).join(" · ")]]);
     const r = el("div", "row2"); const u = safeUrl(l.url);
@@ -880,7 +894,7 @@ function openCompare() {
       ["Sq ft", l => sqft(l), "hi", v => v ? v.toLocaleString() : "—"], ["Size source", l => sqft(l) ? (l.sqft_est ? "Est. from floor plan" : "Listed") : "Not listed"], ["Sq ft each", l => sqft(l) ? Math.round(sqft(l) / ways(l)) : null, "hi", v => v ?? "—"],
       ["Worst commute", l => worst(l), "lo", v => v != null ? v + " min" : "—"], ["Stephen", l => Math.max(l.commute_work_min ?? 0, l.commute_studio_min ?? 0) || null, "lo", v => v != null ? v + " min" : "—"],
       ["Jared", l => l.commute_jared_min ?? null, "lo", v => v != null ? v + " min" : "—"], ["Leo", l => l.commute_leo_min ?? null, "lo", v => v != null ? v + " min" : "—"],
-      ["Walk", l => l.walk_min ?? null, "lo", v => v != null ? v + " min" : "—"], ["W/D", l => wd(l) === "ok" ? "In unit" : "Check"],
+      ["Walk", l => l.walk_min ?? null, "lo", v => v != null ? v + " min" : "—"], ["Rat complaints", l => l.rats ? l.rats.c311 : null, "lo", v => v != null ? v + " nearby" : "—"], ["Rats in building", l => !l.rats || l.rats.bld_n == null ? "?" : l.rats.bld_ra ? "Yes" : "No"], ["W/D", l => wd(l) === "ok" ? "In unit" : "Check"],
       ["Fees", l => l.fees || "—"], ["Available", l => l.available || "—"], ["Liked by", l => yesBy(l.id).join(", ") || "—"], ["Catch", l => l.catch || "—"]
     ];
     rows.forEach(([label, fn, better, fmt]) => {

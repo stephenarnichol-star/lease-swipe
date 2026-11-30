@@ -329,8 +329,8 @@ body { font-feature-settings: "ss01", "cv11"; letter-spacing: -.005em; }
 .brand em { font-style: normal; font-weight: 500; color: var(--ink-3); }
 .maplink { display: inline-flex; align-items: center; gap: 4px; color: inherit; text-decoration: underline; text-decoration-color: rgba(127,127,127,.4); text-underline-offset: 3px; }
 .maplink svg { width: 14px; height: 14px; flex: none; }
-.maplink.card { margin-top: 4px; font-size: 13px; color: var(--ink-3); text-decoration: none; max-width: 100%; }
-.maplink.card span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.maplink.oncard { margin-top: 4px; font-size: 13px; color: var(--ink-3); text-decoration: none; max-width: 100%; }
+.maplink.oncard span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .tag.map { display: inline-flex; align-items: center; gap: 3px; text-decoration: none; color: inherit; }
 .tag.map svg { width: 12px; height: 12px; }
 .name { font-weight: 600; font-size: 23px; line-height: 1.18; letter-spacing: -.025em; margin: 0; }
@@ -772,7 +772,7 @@ function buildCard(l) {
   if ((l.lines || []).length) { const ln = el("span", "lines"); (l.lines || []).slice(0, 4).forEach(x => ln.append(bullet(x))); eb.append(ln); }
   if (l.walk_min != null) eb.append(el("span", "walk", l.walk_min + " min"));
   info.append(eb, el("h2", "name", l.name || l.address || "Listing"));
-  if (l.address) info.append(mapLink(l, "maplink card"));
+  if (l.address) info.append(mapLink(l, "maplink oncard"));
   const pl = el("div", "priceline"); pl.append(el("b", null, money(l.price)));
   const ps = el("span"); ps.append(document.createTextNode("/mo · "), el("strong", null, money(share(l))), document.createTextNode(" each" + (typeof l.net === "number" && l.net < l.price ? " · net " + money(l.net) : ""))); pl.append(ps); info.append(pl);
   const sf = sqft(l), stats = el("div", "stats");

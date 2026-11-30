@@ -53,8 +53,9 @@ a { color: inherit; }
 .deck { position: absolute; inset: 4px 0 0 0; }
 .card { position: absolute; inset: 0; border-radius: 24px; overflow: hidden; background: var(--surface); box-shadow: var(--shadow); border: 1px solid var(--line);
   touch-action: pan-y; user-select: none; -webkit-user-select: none; will-change: transform; color: var(--ink); display: flex; flex-direction: column; }
-.media { position: relative; flex: none; aspect-ratio: 3 / 2; max-height: 52%; width: 100%; background: #0d0d0d; overflow: hidden; }
-.media img.main { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; pointer-events: none; -webkit-user-drag: none; }
+.media { position: relative; flex: 1 1 auto; min-height: 200px; width: 100%; background: #0d0d0d; overflow: hidden; }
+.media img.blur { position: absolute; inset: -30px; width: calc(100% + 60px); height: calc(100% + 60px); object-fit: cover; filter: blur(22px) brightness(.55); pointer-events: none; }
+.media img.main { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; pointer-events: none; -webkit-user-drag: none; }
 .media img.main.fp { object-fit: contain; background: #fff; padding: 30px 8px 8px; }
 .media .nav { position: absolute; top: 50%; transform: translateY(-50%); width: 38px; height: 38px; border-radius: 50%; background: rgba(255,255,255,.92); color: #000; display: grid; place-items: center; font-size: 22px; font-weight: 700; z-index: 3; box-shadow: 0 2px 8px rgba(0,0,0,.25); }
 .media .nav.l { left: 10px; } .media .nav.r { right: 10px; }
@@ -62,14 +63,14 @@ a { color: inherit; }
 .media .count { position: absolute; right: 10px; bottom: 10px; z-index: 3; font-size: .78rem; font-weight: 700; color: #fff; background: rgba(0,0,0,.6); padding: 5px 9px; border-radius: 999px; }
 .media .fpbtn { position: absolute; left: 10px; bottom: 10px; z-index: 3; font-size: .8rem; font-weight: 700; color: #000; background: #fff; padding: 6px 11px; border-radius: 999px; box-shadow: 0 2px 8px rgba(0,0,0,.25); }
 .media .expand { position: absolute; inset: 0; z-index: 2; }
-.panel { flex: 1; min-height: 0; overflow: hidden; padding: 14px 16px 12px; display: flex; flex-direction: column; gap: 8px; }
+.panel { flex: none; padding: 14px 16px 14px; display: flex; flex-direction: column; gap: 8px; }
 .panel .hood { color: var(--ink-3); }
 .panel .price span { color: var(--ink-2); opacity: 1; }
 .panel .chip { background: var(--chip); backdrop-filter: none; -webkit-backdrop-filter: none; color: var(--ink); }
 .panel .chip.ok { background: var(--green-bg); color: var(--yes); } .panel .chip.bad { background: var(--red-bg); color: var(--no); } .panel .chip.meh { background: var(--amber-bg); color: var(--amber); }
 .panel .chip .who { background: var(--ink); color: var(--bg); }
 .panel .catch { margin: 0; font-size: .9rem; line-height: 1.35; color: var(--ink-2); display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
-.panel .more { margin-top: auto; align-self: flex-start; font-size: .88rem; font-weight: 700; text-decoration: underline; text-underline-offset: 3px; }
+.panel .more { align-self: flex-start; font-size: .88rem; font-weight: 700; text-decoration: underline; text-underline-offset: 3px; }
 .lb { position: fixed; inset: 0; z-index: 40; background: #000; display: flex; flex-direction: column; }
 .lb .strip { flex: 1; display: flex; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; }
 .lb .strip img { flex: none; width: 100%; height: 100%; object-fit: contain; scroll-snap-align: center; }
@@ -376,7 +377,8 @@ function buildCard(l) {
     const prev = el("button", "nav l", "‹"), next = el("button", "nav r", "›"); prev.setAttribute("aria-label", "Previous photo"); next.setAttribute("aria-label", "Next photo");
     const cnt = el("span", "count");
     const exp = el("div", "expand"); exp.setAttribute("aria-label", "Tap to view photos full screen");
-    const show = () => { img.src = photos[i]; img.classList.toggle("fp", !!(l.floorplan && i === 1)); prev.disabled = i === 0; next.disabled = i === photos.length - 1; cnt.textContent = (i + 1) + " / " + photos.length; [...bars.children].forEach((b, k) => b.classList.toggle("on", k === i)); };
+    const blur = el("img", "blur"); blur.alt = ""; blur.draggable = false; media.append(blur);
+    const show = () => { img.src = photos[i]; const isFp = !!(l.floorplan && i === 1); if (!isFp) blur.src = photos[i]; blur.hidden = isFp; img.classList.toggle("fp", isFp); prev.disabled = i === 0; next.disabled = i === photos.length - 1; cnt.textContent = (i + 1) + " / " + photos.length; [...bars.children].forEach((b, k) => b.classList.toggle("on", k === i)); };
     prev.onclick = (e) => { e.stopPropagation(); i = Math.max(0, i - 1); show(); };
     next.onclick = (e) => { e.stopPropagation(); i = Math.min(photos.length - 1, i + 1); show(); };
     c.openPhotos = () => openLightbox(l, i);

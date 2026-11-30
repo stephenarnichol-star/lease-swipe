@@ -53,7 +53,7 @@ a { color: inherit; }
 .deck { position: absolute; inset: 4px 0 0 0; }
 .card { position: absolute; inset: 0; border-radius: 24px; overflow: hidden; background: var(--surface); box-shadow: var(--shadow); border: 1px solid var(--line);
   touch-action: pan-y; user-select: none; -webkit-user-select: none; will-change: transform; color: var(--ink); display: flex; flex-direction: column; }
-.media { position: relative; flex: 1 1 auto; min-height: 200px; width: 100%; background: #0d0d0d; overflow: hidden; }
+.media { position: relative; flex: 0 0 42%; min-height: 180px; width: 100%; background: #0d0d0d; overflow: hidden; }
 .media img.blur { position: absolute; inset: -30px; width: calc(100% + 60px); height: calc(100% + 60px); object-fit: cover; filter: blur(22px) brightness(.55); pointer-events: none; }
 .media img.main { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; pointer-events: none; -webkit-user-drag: none; }
 .media img.main.fp { object-fit: contain; background: #fff; padding: 30px 8px 8px; }
@@ -63,12 +63,26 @@ a { color: inherit; }
 .media .count { position: absolute; right: 10px; bottom: 10px; z-index: 3; font-size: .78rem; font-weight: 700; color: #fff; background: rgba(0,0,0,.6); padding: 5px 9px; border-radius: 999px; }
 .media .fpbtn { position: absolute; left: 10px; bottom: 10px; z-index: 3; font-size: .8rem; font-weight: 700; color: #000; background: #fff; padding: 6px 11px; border-radius: 999px; box-shadow: 0 2px 8px rgba(0,0,0,.25); }
 .media .expand { position: absolute; inset: 0; z-index: 2; }
-.panel { flex: none; padding: 14px 16px 14px; display: flex; flex-direction: column; gap: 8px; }
+.panel { flex: 1 1 auto; min-height: 0; overflow-y: auto; overscroll-behavior: contain; -webkit-overflow-scrolling: touch; padding: 14px 16px 18px; display: flex; flex-direction: column; gap: 8px; }
 .panel .hood { color: var(--ink-3); }
 .panel .price span { color: var(--ink-2); opacity: 1; }
 .panel .chip { background: var(--chip); backdrop-filter: none; -webkit-backdrop-filter: none; color: var(--ink); }
 .panel .chip.ok { background: var(--green-bg); color: var(--yes); } .panel .chip.bad { background: var(--red-bg); color: var(--no); } .panel .chip.meh { background: var(--amber-bg); color: var(--amber); }
 .panel .chip .who { background: var(--ink); color: var(--bg); }
+.panel > * { flex-shrink: 0; }
+.stats { display: grid; grid-template-columns: repeat(3, 1fr); background: var(--chip); border-radius: 14px; overflow: hidden; }
+.stat { padding: 9px 6px; text-align: center; display: flex; flex-direction: column; gap: 1px; }
+.stat + .stat { border-left: 1px solid var(--line); }
+.stat b { font-size: 1.35rem; font-weight: 800; letter-spacing: -.02em; font-variant-numeric: tabular-nums; }
+.stat span { font-size: .74rem; font-weight: 600; color: var(--ink-2); text-transform: uppercase; letter-spacing: .06em; }
+.split { border: 1px solid var(--line); border-radius: 14px; padding: 10px 12px; display: flex; flex-direction: column; gap: 8px; }
+.split .sh { display: flex; justify-content: space-between; align-items: baseline; font-size: .85rem; }
+.split .sh span { color: var(--ink-2); font-variant-numeric: tabular-nums; }
+.srow { display: grid; grid-template-columns: repeat(auto-fit, minmax(0, 1fr)); gap: 8px; }
+.sp { display: flex; flex-direction: column; align-items: flex-start; gap: 2px; }
+.sp .who { width: 22px; height: 22px; border-radius: 50%; background: var(--ink); color: var(--bg); display: grid; place-items: center; font-size: .72rem; font-weight: 800; }
+.sp b { font-size: 1.1rem; font-weight: 800; font-variant-numeric: tabular-nums; }
+.sp small { font-size: .72rem; color: var(--ink-3); font-weight: 600; }
 .panel .catch { margin: 0; font-size: .9rem; line-height: 1.35; color: var(--ink-2); display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
 .panel .more { align-self: flex-start; font-size: .88rem; font-weight: 700; text-decoration: underline; text-underline-offset: 3px; }
 .lb { position: fixed; inset: 0; z-index: 40; background: #000; display: flex; flex-direction: column; }
@@ -278,6 +292,17 @@ function commutes(l) {
   if (l.beds >= 3) c.push({ k: "L", who: "Leo", v: l.commute_leo_min ?? null });
   return c.sort((a, b) => (b.who === S.me) - (a.who === S.me));
 }
+function sqft(l) {
+  if (typeof l.sqft === "number") return l.sqft;
+  const m = [l.name, l.catch, ...(l.perks || [])].join(" ").match(/(\d{1},?\d{3}|\d{3})\s*sq ?ft/i);
+  return m ? parseInt(m[1].replace(",", ""), 10) : null;
+}
+// Jared said he can pay up to $3,000, so he takes the biggest room and pays a premium; the rest split evenly.
+function splitOf(l) {
+  const p = l.price || 0;
+  if (l.beds >= 3) { const j = Math.min(3000, Math.round(p * 0.38 / 25) * 25); const r = Math.round((p - j) / 2); return [["Jared", j], ["Stephen", r], ["Leo", p - j - r]]; }
+  const j = Math.min(3000, Math.round(p * 0.545 / 25) * 25); return [["Jared", j], ["Stephen", p - j]];
+}
 const worst = (l) => Math.max(0, ...commutes(l).map(c => c.v || 0));
 const tone = (v) => v == null ? "" : v <= 25 ? "" : v <= 30 ? "meh" : "bad";
 const wd = (l) => { const s = String(l.wd || "").toLowerCase(); if (s.startsWith("in-unit") && !s.includes("confirm")) return "ok"; if (s.startsWith("in-unit") || s.includes("likely") || !s || s.includes("unconfirmed")) return "meh"; return "bad"; };
@@ -393,7 +418,10 @@ function buildCard(l) {
   c.append(media);
   const info = el("div", "panel");
   info.append(el("div", "hood", l.hood || ""), el("h2", "name", l.name || l.address || "Listing"));
-  const pr = el("div", "price"); pr.append(el("b", null, money(share(l))), el("span", null, "each · " + money(l.price) + "/mo · " + l.beds + "bd " + (l.baths ?? "?") + "ba")); info.append(pr);
+  const stats = el("div", "stats");
+  [[l.beds, "bed"], [l.baths ?? "?", "bath"], [sqft(l) ? sqft(l).toLocaleString("en-US") : "—", "sq ft"]].forEach(([n, u]) => { const s = el("div", "stat"); s.append(el("b", null, String(n)), el("span", null, u)); stats.append(s); });
+  info.append(stats);
+  const pr = el("div", "price"); pr.append(el("b", null, money(l.price)), el("span", null, "/mo" + (typeof l.net === "number" && l.net < l.price ? " · net " + money(l.net) : ""))); info.append(pr);
   const r1 = el("div", "row");
   const w = wd(l); r1.append(el("span", "chip " + w, w === "ok" ? "✓ W/D" : w === "bad" ? "✕ No W/D" : "? W/D"));
   commutes(l).forEach(x => { const ch = el("span", "chip " + tone(x.v)); ch.append(el("span", "who", x.k), document.createTextNode(x.v != null ? x.v + "m" : "—")); r1.append(ch); });
@@ -403,6 +431,11 @@ function buildCard(l) {
   flags(l).filter(f => f[1] !== "good").slice(0, 2).forEach(([t, lv]) => r2.append(el("span", "chip " + lv, t)));
   info.append(r2);
   if (l.catch) info.append(el("p", "catch", l.catch));
+  const sp = el("div", "split");
+  const sh = el("div", "sh"); sh.append(el("b", null, "Suggested split"), el("span", null, "even " + money(share(l)) + " each")); sp.append(sh);
+  const sr = el("div", "srow");
+  splitOf(l).forEach(([who, amt]) => { const p = el("div", "sp"); p.append(el("span", "who", who[0]), el("b", null, money(amt)), el("small", null, who === "Jared" ? "biggest room" : who)); sr.append(p); });
+  sp.append(sr); info.append(sp);
   const mb = el("button", "more", "Fees, commutes & full details"); mb.onclick = () => openDetails(l); info.append(mb);
   c.append(info);
   c.append(el("div", "stamp yes", "LIKE"), el("div", "stamp no", "NOPE"));

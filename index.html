@@ -63,6 +63,19 @@ a { color: inherit; }
 .media .count { position: absolute; right: 10px; bottom: 10px; z-index: 3; font-size: .78rem; font-weight: 700; color: #fff; background: rgba(0,0,0,.6); padding: 5px 9px; border-radius: 999px; }
 .media .fpbtn { position: absolute; left: 10px; bottom: 10px; z-index: 3; font-size: .8rem; font-weight: 700; color: #000; background: #fff; padding: 6px 11px; border-radius: 999px; box-shadow: 0 2px 8px rgba(0,0,0,.25); }
 .media .expand { position: absolute; inset: 0; z-index: 2; }
+.score { position: absolute; top: 20px; right: 10px; z-index: 4; width: 54px; height: 54px; border-radius: 16px; display: flex; flex-direction: column; align-items: center; justify-content: center; color: #fff; box-shadow: 0 4px 14px rgba(0,0,0,.35); border: 2px solid rgba(255,255,255,.9); pointer-events: none; }
+.score b { font-size: 1.35rem; font-weight: 800; line-height: 1; font-variant-numeric: tabular-nums; letter-spacing: -.02em; }
+.score span { font-size: .55rem; font-weight: 800; text-transform: uppercase; letter-spacing: .08em; opacity: .9; margin-top: 2px; }
+.score.s-great { background: #0f9d58; } .score.s-good { background: #65a30d; } .score.s-ok { background: #d97706; } .score.s-low { background: #dc2626; }
+.score.mini { top: 4px; right: 4px; width: 34px; height: 34px; border-radius: 10px; border-width: 1.5px; }
+.score.mini b { font-size: .95rem; } .score.mini span { display: none; }
+.thumbwrap { position: relative; width: 84px; height: 84px; }
+.scorebar { display: grid; gap: 6px; }
+.scorebar .r { display: grid; grid-template-columns: 1fr 90px 44px; gap: 8px; align-items: center; font-size: .88rem; }
+.scorebar .r i { display: block; height: 6px; border-radius: 6px; background: var(--chip); overflow: hidden; }
+.scorebar .r i em { display: block; height: 100%; background: var(--ink); border-radius: 6px; }
+.scorebar .r span { text-align: right; font-weight: 700; font-variant-numeric: tabular-nums; }
+.scorebar .r.pen span { color: var(--no); }
 .panel { flex: 1 1 auto; min-height: 0; overflow-y: auto; overscroll-behavior: contain; -webkit-overflow-scrolling: touch; padding: 14px 16px 18px; display: flex; flex-direction: column; gap: 8px; }
 .panel .hood { color: var(--ink-3); }
 .panel .price span { color: var(--ink-2); opacity: 1; }
@@ -146,6 +159,7 @@ a { color: inherit; }
 .psub { color: var(--ink-2); font-size: .92rem; margin: -4px 0 4px; }
 .item { display: grid; grid-template-columns: 84px 1fr; gap: 12px; background: var(--surface); border-radius: 18px; padding: 10px; border: 1px solid var(--line); }
 .item.gone { opacity: .45; }
+.item .score { top: 4px; right: 4px; }
 .thumb { width: 84px; height: 84px; border-radius: 12px; object-fit: cover; background: var(--chip); display: block; }
 .im { min-width: 0; display: flex; flex-direction: column; gap: 5px; }
 .it { display: flex; justify-content: space-between; gap: 8px; align-items: baseline; }
@@ -274,7 +288,7 @@ const H = { apikey: KEY, Authorization: "Bearer " + KEY, "Content-Type": "applic
 const LINES = { "7":["#b933ad","#fff"],N:["#fccc0a","#111"],Q:["#fccc0a","#111"],R:["#fccc0a","#111"],W:["#fccc0a","#111"],M:["#ff6319","#fff"],F:["#ff6319","#fff"],B:["#ff6319","#fff"],D:["#ff6319","#fff"],E:["#0039a6","#fff"],A:["#0039a6","#fff"],C:["#0039a6","#fff"],G:["#6cbe45","#fff"],L:["#a7a9ac","#111"],"4":["#00933c","#fff"],"5":["#00933c","#fff"],"6":["#00933c","#fff"],"1":["#ee352e","#fff"],"2":["#ee352e","#fff"],"3":["#ee352e","#fff"] };
 const STAGES = ["To contact","Messaged","Tour booked","Toured","Applied"];
 const ls = { get(k, d) { try { const v = localStorage.getItem("ls_" + k); return v == null ? d : JSON.parse(v); } catch { return d; } }, set(k, v) { try { localStorage.setItem("ls_" + k, JSON.stringify(v)); } catch {} } };
-const S = { L: {}, votes: [], status: {}, me: ls.get("me", null), code: ls.get("code", null), beds: ls.get("beds", "3") === "2" ? "2" : "3", sort: "size", view: "swipe", hist: [], loaded: false, err: "" };
+const S = { L: {}, votes: [], status: {}, me: ls.get("me", null), code: ls.get("code", null), beds: ls.get("beds", "3") === "2" ? "2" : "3", sort: "value", view: "swipe", hist: [], loaded: false, err: "" };
 const $ = (id) => document.getElementById(id);
 const el = (t, c, txt) => { const e = document.createElement(t); if (c) e.className = c; if (txt != null) e.textContent = txt; return e; };
 const money = (n) => typeof n === "number" ? "$" + Math.round(n).toLocaleString("en-US") : "—";
@@ -332,6 +346,31 @@ const yesBy = (id) => [...new Set(S.votes.filter(v => v.listing_id === id && v.p
 const live = () => Object.values(S.L).filter(l => l.status !== "gone");
 const section = () => (S.me === "Leo" ? "3" : S.beds);
 const bedOk = (l) => section() === "3" ? l.beds >= 3 : l.beds === 2;
+// Bang-for-buck score out of 100. Points: price per person 30, worst commute 25, space per person 20,
+// bathrooms 10, walk to train 5, washer/dryer 5, extras 5; minus penalties for real problems.
+const clamp01 = (x) => Math.max(0, Math.min(1, x));
+function valueScore(l) {
+  const n = ways(l), parts = [];
+  const sh = share(l), hi = n === 3 ? 2700 : 2900, lo = n === 3 ? 1200 : 1800;
+  parts.push(["Price per person", Math.round(30 * clamp01((hi - sh) / (hi - lo))), 30]);
+  const w = worst(l); parts.push(["Worst commute", Math.round(25 * clamp01((36 - w) / (36 - 15))), 25]);
+  const sf = sqft(l); parts.push(["Space per person", sf ? Math.round(20 * clamp01((sf / n - 250) / (600 - 250))) : 10, 20]);
+  const b = l.baths; parts.push(["Bathrooms", b == null ? 5 : Math.round(10 * clamp01((b - 1) / (n === 3 ? 1 : 1))), 10]);
+  const wk = l.walk_min; parts.push(["Walk to train", wk == null ? 2 : Math.round(5 * clamp01((10 - wk) / 7)), 5]);
+  const wdv = wd(l); parts.push(["Washer/dryer", wdv === "ok" ? 5 : wdv === "meh" ? 2 : 0, 5]);
+  const txt = [l.fees, l.concession, l.catch, ...(l.perks || [])].join(" ").toLowerCase();
+  let ex = 0; if (/no fee|no broker/.test(txt)) ex += 2; if (l.dishwasher === true) ex += 1; if (/utilities included/.test(txt)) ex += 2; if (/jan/.test(String(l.available).toLowerCase())) ex += 1; if (l.beds >= 4) ex += 1;
+  parts.push(["Extras", Math.min(5, ex), 5]);
+  let pen = 0;
+  if ((l.price || 0) > budget(l)) pen += 15;
+  if (/convertible|flex|basement/.test(txt + " " + String(l.name).toLowerCase())) pen += 10;
+  if (/income-restricted|income limits|lottery/.test(txt)) pen += 20;
+  if (pen) parts.push(["Penalties", -pen, 0]);
+  const score = Math.max(0, Math.min(100, parts.reduce((s, p) => s + p[1], 0)));
+  return { score, parts };
+}
+const scoreTone = (s) => s >= 75 ? "s-great" : s >= 60 ? "s-good" : s >= 45 ? "s-ok" : "s-low";
+function scoreBadge(l, cls) { const { score } = valueScore(l); const b = el("div", "score " + scoreTone(score) + (cls ? " " + cls : "")); b.append(el("b", null, String(score)), el("span", null, "value")); b.title = "Bang for your buck: " + score + "/100"; return b; }
 // Biggest known size first; listings without a stated size follow in research order.
 function bySize(a, b) {
   const sa = sqft(a), sb = sqft(b);
@@ -425,6 +464,7 @@ function buildCard(l) {
   } else { media.append(el("div", "noph")); const n = el("span", "count", "No photos yet"); media.append(n); }
   const others = yesBy(l.id).filter(n => n !== S.me);
   if (others.length) media.append(el("span", "tag l liked", "♥ " + others.join(" & ")));
+  media.append(scoreBadge(l));
   c.append(media);
   const info = el("div", "panel");
   info.append(el("div", "hood", l.hood || ""), el("h2", "name", l.name || l.address || "Listing"));
@@ -511,6 +551,11 @@ function openDetails(l) {
     if (ph.length) { const g = el("div", "gallery"); ph.forEach((p, i) => { const im = el("img", l.floorplan && i === 1 ? "fp" : ""); im.src = p; im.alt = ""; im.loading = "lazy"; g.append(im); }); sh.append(g); }
     const fl = flags(l); if (fl.length) { const f = el("div", "flags"); fl.forEach(([t, lv]) => f.append(el("span", "flag " + lv, t))); sh.append(f); }
     if (l.catch) sh.append(el("p", "note", l.catch));
+    const vs = valueScore(l);
+    sh.append(el("div", "sec", "Bang for your buck · " + vs.score + "/100"));
+    const sb = el("div", "scorebar");
+    vs.parts.forEach(([name, pts, max]) => { const r = el("div", "r" + (pts < 0 ? " pen" : "")); const bar = el("i"); const fill = el("em"); fill.style.width = (max ? Math.max(0, pts) / max * 100 : 0) + "%"; bar.append(fill); r.append(el("div", null, name), bar, el("span", null, pts < 0 ? String(pts) : pts + "/" + max)); sb.append(r); });
+    sh.append(sb);
     sh.append(el("div", "sec", "Money"));
     kv(sh, [["Rent", money(l.price) + "/mo"], ["Each (" + ways(l) + " ways)", money(share(l))], typeof l.net === "number" ? ["Net effective", money(l.net)] : null, ["Deal", l.concession], ["Fees", l.fees || "Not shown"], ["Move-in ≈", money(moveIn(l)) + " (" + money(moveIn(l) / ways(l)) + " each)"]].filter(Boolean));
     sh.append(el("p", "note", "Move-in = first month + 1 month security + $20 application each. Add a broker fee if the tenant pays one, and a guarantor company fee (about 70–110% of a month) if not using a family guarantor."));
@@ -583,7 +628,9 @@ function renderDeck(force) {
 }
 function item(l, mode) {
   const it = el("div", "item" + (l.status === "gone" ? " gone" : ""));
-  const p = (l.photos || []).find(safePh); if (p) { const im = el("img", "thumb"); im.src = p; im.alt = ""; im.loading = "lazy"; it.append(im); } else it.append(el("div", "thumb"));
+  const tw = el("div", "thumbwrap");
+  const p = (l.photos || []).find(safePh); if (p) { const im = el("img", "thumb"); im.src = p; im.alt = ""; im.loading = "lazy"; tw.append(im); } else tw.append(el("div", "thumb"));
+  tw.append(scoreBadge(l, "mini")); it.append(tw);
   const m = el("div", "im");
   const t = el("div", "it"); t.append(el("b", null, l.name || l.address), el("span", null, money(share(l)))); m.append(t);
   const meta = el("div", "meta"); (l.lines || []).slice(0, 3).forEach(x => meta.append(bullet(x)));
@@ -616,8 +663,8 @@ function renderAll() {
   const box = $("v-all"); box.replaceChildren();
   const ls2 = Object.values(S.L).filter(bedOk);
   box.append(el("h1", "ptitle", section() === "3" ? "3-bed listings" : "2-bed backups"), el("p", "psub", ls2.length + " places" + (section() === "2" ? " · Stephen + Jared only, in case Leo's out" : "")));
-  const sb = el("div", "sortbar"); [["size", "Biggest"], ["share", "Cheapest each"], ["commute", "Shortest commute"], ["new", "Newest"]].forEach(([v, t]) => { const b = el("button", null, t); b.setAttribute("aria-pressed", String(S.sort === v)); b.onclick = () => { S.sort = v; renderAll(); }; sb.append(b); }); box.append(sb);
-  ls2.sort((a, b) => (a.status === "gone") - (b.status === "gone") || (S.sort === "size" ? bySize(a, b) : S.sort === "commute" ? worst(a) - worst(b) : S.sort === "new" ? (b.ord ?? 0) - (a.ord ?? 0) : share(a) - share(b))).forEach(l => box.append(item(l, "all")));
+  const sb = el("div", "sortbar"); [["value", "Best value"], ["size", "Biggest"], ["share", "Cheapest each"], ["commute", "Shortest commute"], ["new", "Newest"]].forEach(([v, t]) => { const b = el("button", null, t); b.setAttribute("aria-pressed", String(S.sort === v)); b.onclick = () => { S.sort = v; renderAll(); }; sb.append(b); }); box.append(sb);
+  ls2.sort((a, b) => (a.status === "gone") - (b.status === "gone") || (S.sort === "value" ? valueScore(b).score - valueScore(a).score : S.sort === "size" ? bySize(a, b) : S.sort === "commute" ? worst(a) - worst(b) : S.sort === "new" ? (b.ord ?? 0) - (a.ord ?? 0) : share(a) - share(b))).forEach(l => box.append(item(l, "all")));
 }
 function render(force) {
   const v = ["swipe", "matches", "all"].includes(S.view) ? S.view : "swipe";
